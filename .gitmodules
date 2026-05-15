@@ -1,0 +1,3 @@
+[submodule "latex"]
+	path = latex
+	url = https://sci-git.cs.rptu.de/templates/latex.git
