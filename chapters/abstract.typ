@@ -1,8 +1,8 @@
-#pagebreak(to: "odd", weak: true)
+#import "../assets/variables.typ": cleardoublepage
 
-#line(length: 100%)
+#cleardoublepage
 
-#heading(outlined: false)[Abstract]
+#heading(outlined: false, numbering: none)[Abstract]
 
 #align(center)[
   #box(width: 70%)[
@@ -12,14 +12,10 @@
 ]
 
 #v(1fr)
-
-#line(length: 100%)
 
 #pagebreak()
 
-#line(length: 100%)
-
-#heading(outlined: false)[Zusammenfassung]
+#heading(outlined: false, numbering: none)[Zusammenfassung]
 
 #align(center)[
   #box(width: 70%)[
@@ -29,5 +25,3 @@
 ]
 
 #v(1fr)
-
-#line(length: 100%)

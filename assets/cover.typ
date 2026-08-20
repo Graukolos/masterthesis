@@ -1,23 +1,25 @@
-#set page(margin: 1in, footer: none)
+#import "variables.typ": *
+
+#set page(margin: 1in, header: none, footer: none, numbering: none)
 
 #set align(center)
 
 #image("../latex/BachelorMasterThesis/RPTU-Logo-RGB.pdf", width: 7cm)
 #v(1fr)
 
-#text(size: 20pt, context [#document.title])
-#v(1cm)
+#text(size: 20pt, smallcaps(title))
+#v(1fr)
 
-*Masters's Thesis*
+*#thesis-type's Thesis*
 #v(1cm)
 
 by
 #v(1cm)
 
-#text(size: 18pt)[_Max Erdelmeier_]
+#text(size: 14pt)[_#author _]
 #v(1cm)
 
-#datetime.today().display("[month repr:long] [day], [year]")
+#thesis-date.display("[month repr:long] [day], [year]")
 #v(1fr)
 
 RPTU University Kaiserslautern-Landau \
@@ -30,6 +32,6 @@ Germany \
   columns: (auto, auto),
   align: (right, left),
   stroke: none,
-  "Examiner:", "Prof. Dr. Klaus Schneider",
-  "", "Florian Krebs",
+  "Examiner:", examiner-a,
+  "", examiner-b,
 )

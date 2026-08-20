@@ -1,0 +1,119 @@
+%YAML 1.2
+---
+# CAL Actor Language - Sublime-Syntax-Grammatik for Code-Listings
+# Should cover the most of RVC-CAL but is not complete, just to illustrate how it works.
+name: CAL Actor Language
+file_extensions: [cal]
+scope: source.cal
+
+variables:
+  identifier: '[A-Za-z_][A-Za-z0-9_]*'
+
+contexts:
+  main:
+    - include: comments
+    - include: keywords
+    - include: types
+    - include: constants
+    - include: numbers
+    - include: strings
+    - include: operators
+    - include: identifiers
+
+  comments:
+    - match: '//.*$'
+      scope: comment.line.double-slash.cal
+    - match: '/\*'
+      scope: punctuation.definition.comment.begin.cal
+      push: block_comment
+
+  block_comment:
+    - meta_scope: comment.block.cal
+    - match: '\*/'
+      scope: punctuation.definition.comment.end.cal
+      pop: true
+
+  keywords:
+    - match: '\b(actor|network|entity|action|procedure|function|begin)\b'
+      scope: keyword.declaration.cal
+    - match: '\b(end|endaction|endwhile|endforeach|endif|endprocedure|endfunction)\b'
+      scope: keyword.declaration.end.cal
+    - match: '\b(if|then|else|elsif|while|do|foreach|for|in|return|case|of|repeat)\b'
+      scope: keyword.control.cal
+    - match: '\b(guard|priority|schedule|fsm|initialize|var|import|package|requires|ensures|input|output|multi)\b'
+      scope: keyword.other.cal
+    - match: '\b(and|or|not|xor|mod|div|rem)\b'
+      scope: keyword.operator.word.cal
+
+  types:
+    - match: '\b(int|uint|bool|byte|half|float|double|String|char|List|Set|Map|void|chan)\b'
+      scope: storage.type.cal
+    # Parametric Typs e.g. int(size=8)
+    - match: '\b(int|uint)\s*\('
+      scope: storage.type.cal
+
+  constants:
+    - match: '\b(true|false|null)\b'
+      scope: constant.language.cal
+
+  numbers:
+    - match: '\b0[xX][0-9a-fA-F]+\b'
+      scope: constant.numeric.hex.cal
+    - match: '\b0[bB][01]+\b'
+      scope: constant.numeric.binary.cal
+    - match: '\b\d+\.\d+([eE][+-]?\d+)?\b'
+      scope: constant.numeric.float.cal
+    - match: '\b\d+\b'
+      scope: constant.numeric.integer.cal
+
+  strings:
+    - match: '"'
+      scope: punctuation.definition.string.begin.cal
+      push: double_string
+    - match: "'"
+      scope: punctuation.definition.string.begin.cal
+      push: single_string
+
+  double_string:
+    - meta_scope: string.quoted.double.cal
+    - match: '\\.'
+      scope: constant.character.escape.cal
+    - match: '"'
+      scope: punctuation.definition.string.end.cal
+      pop: true
+
+  single_string:
+    - meta_scope: string.quoted.single.cal
+    - match: '\\.'
+      scope: constant.character.escape.cal
+    - match: "'"
+      scope: punctuation.definition.string.end.cal
+      pop: true
+
+  operators:
+    # CAL-specific: Action-Pfeil, Repeat, Assignment
+    - match: '==>'
+      scope: keyword.operator.arrow.cal
+    - match: '-->'
+      scope: keyword.operator.arrow.cal
+    - match: ':='
+      scope: keyword.operator.assignment.cal
+    - match: '\.\.'
+      scope: keyword.operator.range.cal
+    # Comparison
+    - match: '(==|!=|<=|>=|<|>)'
+      scope: keyword.operator.comparison.cal
+    # Logic
+    - match: '(&&|\|\||!)'
+      scope: keyword.operator.logical.cal
+    # Arithmetic / Bit
+    - match: '(\+|-|\*|/|%|\^|<<|>>|&|\|)'
+      scope: keyword.operator.cal
+
+  identifiers:
+    # Function/action "("
+    - match: '({{identifier}})\s*(?=\()'
+      scope: entity.name.function.cal
+    # Identifier
+    - match: '{{identifier}}'
+      scope: variable.other.cal

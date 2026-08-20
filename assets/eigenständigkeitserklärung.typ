@@ -1,8 +1,13 @@
-#pagebreak(to: "odd", weak: true)
-#line(length: 100%)
-#heading(outlined: false)[Eigenständigkeitserklärung]
+#import "variables.typ": *
 
-Hiermit versichere ich, dass ich die von mir vorgelegte Arbeit mit dem Thema "#context [#document.title]" selbstständig verfasst habe,
+#cleardoublepage
+
+#set text(lang: "de")
+#set smartquote(enabled: false)
+
+#heading(outlined: false, numbering: none)[Eigenständigkeitserklärung]
+
+Hiermit versichere ich, dass ich die von mir vorgelegte Arbeit mit dem Thema „#title“ selbstständig verfasst habe,
 dass ich die verwendeten Quellen und Hilfsmittel vollständig angegeben habe und dass ich die Stellen der Arbeit --- einschließlich Tabellen und Abbildungen ---,
 die anderen Werken oder dem Internet im Wortlaut oder dem Sinn nach entnommen sind unter Angabe der Quelle als Entlehnung kenntlich gemacht habe.
 
@@ -12,8 +17,9 @@ Kaiserslautern, den #datetime.today().display("[day].[month].[year]")
 
 #v(2cm)
 
-#line(length: 20%)
-Max Erdelmeier
+#block(width: 6cm)[
+  #line(length: 100%, stroke: 0.5pt) \
+  #author
+]
 
 #v(1fr)
-#line(length: 100%)

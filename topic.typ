@@ -7,8 +7,10 @@ However, maintaining a complete compiler toolchain is a lot of work, so instead 
 
 == Previous Solutions
 There are two existing transpilers that take CAL+XDF networks and produce code in a variety of languages:
-1. #link("https://sourceforge.net/projects/orcc/", )[Orcc]
-2. #link("https://github.com/Florian233/Dataflow_Code_Generator")[Dataflow_Code_Generator]
+1. #link("https://sourceforge.net/projects/orcc/")[Orcc]
+2. #link(
+    "https://github.com/Florian233/Dataflow_Code_Generator",
+  )[Dataflow_Code_Generator]
 
 Orcc provides code backends for C, Jade, LLVM (I assume they mean LLVM-IR) in addition to some simulation and hardware description backends. Orcc is rather unmaintained, the last release was in 2014 and the last bug fix commits in 2018.
 
@@ -35,17 +37,17 @@ C++ would be easier to integrate with the existing codebase, but since I have mo
 
 For multithreading there are several possible options, ideally I would implement them all and compare the results:
 - Custom implementation that uses Rusts mpsc channels for message passing and actors just block on their inputs
-    - scheduling would be handled by the OS, which may or may not be an advantage depending on the OS and scheduler in use
-    - may struggle with high actor counts, as we would have to spawn one thread per actor
-    - possibly bad performance because we have to perform a lot of context switches
+  - scheduling would be handled by the OS, which may or may not be an advantage depending on the OS and scheduler in use
+  - may struggle with high actor counts, as we would have to spawn one thread per actor
+  - possibly bad performance because we have to perform a lot of context switches
 - Custom implementation using stack based green threads with the same concept as above
-    - scheduling would depend on the green thread runtime in use (async-std or tokio)
-    - actor count would be limited by stack size, but even with default stack sizes on linux we're talking about \~65000 actors (8MB stack size / 128B register file size on x86)
-    - very few context switches, which should lead to better performance than the naive implementation above
+  - scheduling would depend on the green thread runtime in use (async-std or tokio)
+  - actor count would be limited by stack size, but even with default stack sizes on linux we're talking about \~65000 actors (8MB stack size / 128B register file size on x86)
+  - very few context switches, which should lead to better performance than the naive implementation above
 - Batch processing with rayon either iterating over all actors, or all available tokens
-    - This would eliminate most blocking and synchronization, but would cost us some redundant operations for polling
-    - Actor count would only be limited by heap size, so pretty much endless
-    - Might be imperformant for highly sequential workloads, because we need to check every actor before applying state changes, but for parallel workloads I suspect this solution to be the best one
+  - This would eliminate most blocking and synchronization, but would cost us some redundant operations for polling
+  - Actor count would only be limited by heap size, so pretty much endless
+  - Might be imperformant for highly sequential workloads, because we need to check every actor before applying state changes, but for parallel workloads I suspect this solution to be the best one
 
 For the no_std backend, I suggest using async with the #link("https://embassy.dev/")[embassy] framework,
 because that way we can still use multithreading and can target a wide range of microcontrollers.
