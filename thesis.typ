@@ -93,6 +93,9 @@
 
 // chapter style
 #show heading.where(level: 1): it => context {
+  counter(figure.where(kind: image)).update(0)
+  counter(figure.where(kind: table)).update(0)
+  counter(figure.where(kind: raw)).update(0)
   if it.numbering != none {
     let nums = counter(heading).at(it.location())
     let word = chapter-word.get()
@@ -132,12 +135,16 @@
   theme: "assets/codestyle.tmTheme",
   syntaxes: "assets/cal.sublime-syntax",
 )
+#show raw: set text(
+  font: ("JetBrainsMono NF", "JetBrains Mono"),
+  features: (calt: 0),
+)
 #show raw.where(block: true): it => align(left, block(
   width: 100%,
   inset: 8pt,
   stroke: 0.5pt + luma(180),
   fill: luma(248),
-  text(font: "DejaVu Sans Mono", size: 0.9em, it),
+  text(size: 0.9em, it),
 ))
 // Linenumbers in listings
 #show raw.where(block: true): it => {
@@ -179,8 +186,21 @@
 #cleardoublepage
 #set page(numbering: "1")
 #counter(page).update(1)
-#set heading(numbering: "1.1")
+#set heading(
+  numbering: "1.1",
+  supplement: it => if it.depth == 1 { [Chapter] } else { [Section] },
+)
 #set math.equation(numbering: "(1)")
+
+// Figures/Tables/Listings numbered per chapter: 5.1, 5.2, ... and A.1 in the appendix
+#set figure(numbering: n => context {
+  let chapters = query(heading.where(level: 1).before(here()))
+  if chapters.len() == 0 { return numbering("1", n) }
+  let chapter = chapters.last()
+  if chapter.numbering == none { return numbering("1", n) }
+  let nums = counter(heading).at(chapter.location())
+  numbering(chapter.numbering, ..nums) + "." + str(n)
+})
 
 #include "chapters/introduction.typ"
 #cleardoublepage
@@ -213,7 +233,10 @@
 #cleardoublepage
 #chapter-word.update("Appendix")
 #counter(heading).update(0)
-#set heading(numbering: "A.1")
+#set heading(
+  numbering: "A.1",
+  supplement: it => if it.depth == 1 { [Appendix] } else { [Section] },
+)
 #include "chapters/appendix.typ"
 
 // Bibliography

@@ -1,0 +1,50 @@
+{
+  "results": [
+    {
+      "command": "timeout 300 taskset -c 0-3 /home/graukolos/crt-bench/zigbee/crt-threads-c128-b1024/target/release/top_zigbee_tx -i /home/graukolos/crt-bench/zigbee.in -w /home/graukolos/crt-bench/zigbee.out",
+      "mean": 4.2744723561999995,
+      "stddev": 0.20844292885695737,
+      "median": 4.2398256125,
+      "user": 8.8037905,
+      "system": 7.313328399999999,
+      "min": 4.026967836,
+      "max": 4.552845678,
+      "times": [
+        4.221695799,
+        4.13351564,
+        4.54263602,
+        4.06648732,
+        4.539574271,
+        4.552845678,
+        4.026967836,
+        4.257955426,
+        4.072551671,
+        4.330493901
+      ],
+      "memory_usage_byte": [
+        10514432,
+        10514432,
+        10514432,
+        10514432,
+        10514432,
+        10514432,
+        10514432,
+        10514432,
+        10575872,
+        10575872
+      ],
+      "exit_codes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}
