@@ -7,6 +7,7 @@
 
 // language and size
 #set text(lang: "en", size: 11pt)
+#show "C++": box
 
 // layout: a4, asymmetric with bindingoffset (equal to latex template)
 #set page(
