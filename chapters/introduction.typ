@@ -19,7 +19,9 @@ This thesis investigates the synthesis of efficient Rust code from dataflow mode
 
 The primary contributions of this thesis are as follows:
 #v(1em)
-- The design of a transpilation framework for generating Rust code from dataflow models. @Implementation
+- The design of `crt`,
+  the CAL to Rust Transpiler,
+  a transpilation framework for generating Rust code from dataflow models. @Implementation
 - The implementation of execution backends for said framework based on different Rust concurrency frameworks, including Rayon and Tokio.
 - An evaluation of the generated implementations with respect to performance, modularity, and scalability.
 - A typestate-based encoding of FSM action schedules that lifts the actor state into Rust's type system.
