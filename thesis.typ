@@ -142,6 +142,7 @@
 )
 #show raw.where(block: true): it => align(left, block(
   width: 100%,
+  breakable: false,
   inset: 8pt,
   stroke: 0.5pt + luma(180),
   fill: luma(248),
