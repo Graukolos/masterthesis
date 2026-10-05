@@ -60,7 +60,7 @@ The primary contributions of this thesis are as follows:
   the CAL to Rust Transpiler,
   a transpilation framework for generating Rust code from dataflow models. @Implementation
 - The implementation of execution backends for said framework based on different Rust concurrency frameworks,
-  including Rayon @rayon and Tokio @tokio.
+  including Rayon @Rayon and Tokio @Tokio.
 - An evaluation of the generated implementations with respect to performance, modularity, and scalability.
 - A typestate-based encoding of FSM action schedules that lifts the actor state into Rust's type system @Typestate1986.
 
@@ -68,7 +68,7 @@ The primary contributions of this thesis are as follows:
 
 @Background introduces the three foundations the rest of the thesis builds on:
 dataflow process networks as the underlying model of computation,
-CAL @eker2003cal as the concrete input language,
+CAL @CALReport as the concrete input language,
 and the Rust features that make it a plausible synthesis target.
 @RelatedWork positions the work against existing dataflow toolchains and reactive frameworks,
 and locates the gap it fills.

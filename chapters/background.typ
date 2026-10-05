@@ -4,7 +4,7 @@
 
 == Dataflow Process Networks <DPN>
 
-The model of computation underlying this thesis goes back to Kahn @kahn1974semantics.
+The model of computation underlying this thesis goes back to Kahn @Kahn.
 A Kahn process network consists of concurrent sequential processes,
 which communicate exclusively through unbounded FIFO channels.
 Writes never block,
@@ -12,23 +12,23 @@ while a read from an empty channel suspends the process until a token arrives,
 so a process cannot test a channel for the absence of data.
 Under this restriction,
 the sequence of tokens on every channel is determined by the network and its inputs alone,
-independent of the order in which the processes are scheduled.
-Lee and Parks @lee1995dataflow describe _dataflow process networks_ as the special case in which each process is a sequence of indivisible _firings_ of an _actor_.
+independent of the order in which the processes are scheduled @Kahn.
+Lee and Parks @DataflowProcessNetworks describe _dataflow process networks_ as the special case in which each process is a sequence of indivisible _firings_ of an _actor_.
 A firing consumes tokens from the inputs of the actor and produces tokens on its outputs,
 and _firing rules_ specify which tokens must be present for the actor to fire.
 
 The subclasses of this model differ in how much of the firing behaviour is known before execution.
 In _static_ dataflow,
-of which synchronous dataflow (SDF) @lee1987sdf is the best known example,
+of which synchronous dataflow (SDF) @SynchronousDataflow is the best known example,
 every actor consumes and produces a fixed number of tokens on each port in every firing.
 From these rates,
 a compiler can construct a periodic schedule,
 compute the capacity every channel needs,
 and prove the absence of deadlocks,
-so no scheduling decisions remain for run time.
+so no scheduling decisions remain for run time @SynchronousDataflow.
 In _dynamic_ dataflow,
 the number of tokens a firing consumes and produces may depend on the values of the tokens and on the state of the actor.
-This makes the model Turing complete @buck1993bdf,
+This makes the model Turing complete @Turing,
 so whether a network deadlocks or runs in bounded memory is undecidable in general,
 and scheduling has to happen at run time.
 CAL describes dynamic dataflow,
@@ -36,17 +36,16 @@ since guards, action priorities and FSM schedules make the firing behaviour depe
 
 Kahn's determinacy does not carry over to dataflow process networks unconditionally.
 Lee and Parks show that it holds if the firing rules of every actor are _sequential_,
-meaning that they can be tested by blocking reads in an order fixed in advance @lee1995dataflow.
+meaning that they can be tested by blocking reads in an order fixed in advance @DataflowProcessNetworks.
 A nondeterministic merge,
 which forwards a token from whichever of two inputs has one,
 is the standard counterexample:
 a blocking read on either input may wait forever while tokens are queued on the other,
-and which input is served depends on the order in which tokens arrive.
+and which input is served depends on the order in which tokens arrive @DataflowProcessNetworks.
 For a determinate network,
 all execution backends of @ExecutionBackends must produce the same token streams,
 however differently they interleave the firings.
-// TODO: VERIFY
-CAL, however, does not enforce sequential firing rules.
+CAL, however, does not enforce sequential firing rules @CALReport @ActorClassification.
 Action priorities and guards can make the choice of action depend on whether a token is present at the moment the actor is tested (@CalActionSelection),
 and functions declared `@native` are implemented in C (@NativeFunctions),
 where they can read clocks, perform IO or share global state outside the channels.
@@ -55,14 +54,14 @@ or from one run to the next.
 
 == The CAL Actor Language <CAL>
 
-CAL @eker2003cal was designed as a language for writing dataflow actors,
+CAL @CALReport @CALTradeoff was designed as a language for writing dataflow actors,
 independent of the model of computation that eventually executes them.
 The networks in this thesis are written in RVC-CAL,
 the subset of CAL that MPEG standardised as part of Reconfigurable Video Coding,
-where codecs are described as networks of actors drawn from a common library @mattavelli2010rvc.
+where codecs are described as networks of actors drawn from a common library @RVC-CAL @RVCStandard.
 RVC-CAL requires every variable and port to have an explicit type with a fixed bit width,
 and omits features of full CAL that are hard to map onto C or hardware,
-such as first-class functions.
+such as first-class functions @RVCStandard.
 The remainder of this thesis refers to RVC-CAL simply as CAL.
 
 === Actors, Ports and Tokens
@@ -153,7 +152,7 @@ In `s_header`,
 the unguarded `send_length` is enabled as well as long as the guard of `send_header` holds,
 and the priority ensures that the header is complete before the length follows.
 Among actions that no priority orders,
-CAL leaves the choice open to the implementation.
+CAL leaves the choice open to the implementation @CALReport.
 
 ```cal
 schedule fsm s_idle :
@@ -198,7 +197,7 @@ end
 
 @SelectionTree shows how an implementation,
 including the one in this thesis,
-typically combines these constructs to select the next firing.
+typically combines these constructs to select the next firing @Orcc.
 The FSM state determines the candidate actions,
 which are tested in an order consistent with the priorities.
 The first candidate that finds enough tokens on its inputs,
@@ -213,7 +212,7 @@ which is the source of nondeterminism discussed in @DPN.
 === Network Definition
 
 Actors are instantiated and connected in networks,
-which RVC describes in the XML Dataflow Format (XDF).
+which RVC describes in the XML Dataflow Format (XDF) @RVCStandard.
 Each `Instance` element creates an instance of an actor class,
 identified by its package and name,
 and can assign values to its parameters.
@@ -244,7 +243,7 @@ which the top-level network in turn instantiates between a source and a sink.
 
 Rust is a systems programming language that aims at the performance and low-level control of C and C++,
 but rules out the memory errors and data races these languages permit,
-without relying on a garbage collector.
+without relying on a garbage collector @RustBook.
 It achieves this mostly at compile time,
 through an ownership model that is enforced by the type system.
 This section covers the parts of the language that make it attractive as a target for dataflow synthesis.
@@ -256,10 +255,10 @@ The Rust Reference lists the behaviour that is undefined,
 among it data races,
 accesses through dangling or misaligned pointers,
 violations of the aliasing rules,
-and the creation of invalid values such as a `bool` that is neither `true` nor `false` @rustreference.
+and the creation of invalid values such as a `bool` that is neither `true` nor `false` @RustReference.
 The central promise of the language is that code written in its safe subset cannot cause any of these.
 
-The compiler enforces this through _ownership_ and _borrowing_.
+The compiler enforces this through _ownership_ and _borrowing_ @RustBook.
 Every value has exactly one owner,
 and the value is freed when its owner goes out of scope.
 Other code can access a value through references,
@@ -282,19 +281,19 @@ such as calls into C or data structures that manage raw memory.
 Rust allows such code inside `unsafe` blocks,
 where the programmer rather than the compiler is responsible for upholding the rules.
 The idiomatic use of `unsafe` is to hide it behind a safe interface,
-as the standard library does for types such as `Vec` and `Mutex`.
+as the standard library does for types such as `Vec` and `Mutex` @Rustonomicon @UnsafeRust.
 RustBelt proved for several of these abstractions,
 among them `Rc`, `Cell` and `Mutex`,
 that they are sound,
-that is, that no safe code using them can cause undefined behaviour @jung2018rustbelt.
+that is, that no safe code using them can cause undefined behaviour @RustBelt.
 In the code generated in this thesis,
 `unsafe` is confined to the calls of native C functions (@NativeFunctions).
 
 Not every bug counts as a violation of memory safety.
 Memory leaks,
-deadlocks and integer overflow are explicitly not considered undefined behaviour @rustreference.
+deadlocks and integer overflow are explicitly not considered undefined behaviour @RustReference.
 Leaking memory is even possible in safe code,
-either through the standard library function `mem::forget` or through a cycle of reference-counted pointers.
+either through the standard library function `mem::forget` or through a cycle of reference-counted pointers @RustStd @RustBook.
 For this thesis,
 this means that the artificial deadlocks of bounded dataflow networks are not prevented by the language.
 
@@ -302,16 +301,16 @@ this means that the artificial deadlocks of bounded dataflow networks are not pr
 
 A data race occurs when two threads access the same memory location concurrently,
 at least one of them writes,
-and the accesses are not synchronised.
+and the accesses are not synchronised @Rustonomicon.
 Rust rules out data races in safe code,
-which its documentation calls _fearless concurrency_ @rustbook.
+which its documentation calls _fearless concurrency_ @RustBook.
 Two marker traits carry this guarantee.
 A type is `Send` if ownership of a value can be transferred to another thread,
-and `Sync` if references to it can be shared between threads.
+and `Sync` if references to it can be shared between threads @RustBook.
 The compiler derives both automatically from the fields of a type,
 and functions that start threads,
 such as `thread::spawn`,
-require everything they capture to be `Send`.
+require everything they capture to be `Send` @RustStd.
 Together with the rule that mutable references are exclusive,
 this leaves synchronised types such as `Mutex` and atomics as the only way for threads to share mutable state.
 The reference-counted pointer `Rc` and the interior-mutable `Cell` are cheaper,
@@ -332,7 +331,7 @@ and a generator defect that placed them in a multi-threaded backend would make t
 The guarantee is narrower than the name suggests.
 Rust does not prevent deadlocks,
 and it does not prevent race conditions on a higher level,
-where the result depends on the order in which threads perform correctly synchronised operations.
+where the result depends on the order in which threads perform correctly synchronised operations @Rustonomicon.
 Data race freedom therefore does not imply determinism.
 For the networks of this thesis,
 determinism follows from the dataflow model as described in @DPN,
@@ -342,7 +341,7 @@ while Rust ensures that the implementation of the channels does not break it thr
 
 Besides C,
 C++ is the usual target of the software code generators surveyed in @RelatedWork,
-among them DCG,
+among them DCG @DCG,
 which serves as the baseline in @Evaluation.
 Apart from memory and thread safety,
 Rust differs from it in four ways that matter for this thesis.
@@ -350,21 +349,21 @@ Rust differs from it in four ways that matter for this thesis.
 The first is its use in safety-critical systems,
 one of the domains dataflow models are used in.
 Such software has to be built with a toolchain qualified for the relevant safety standard,
-such as ISO 26262 in the automotive industry.
+such as ISO 26262 in the automotive industry @ISO26262.
 Qualified compilers have long been available for C and C++.
 With Ferrocene,
 a Rust toolchain qualified for ISO 26262 up to ASIL D,
 the highest safety integrity level of the standard,
 as well as for IEC 61508 and IEC 62304,
-is available as well @ferrocene.
+is available as well @Ferrocene.
 
 The second is the way generic code is checked.
 A C++ template is type-checked only when it is instantiated with concrete types.
 C++20 concepts constrain which types a template accepts,
-but the body of the template is still not checked against them.
+but the body of the template is still not checked against them @Cpp20.
 A Rust generic function or type declares the traits its type parameters must implement,
 and its body is checked once against these bounds,
-independent of any instantiation.
+independent of any instantiation @RustReference.
 An error in generic code is thus reported at its definition,
 not at the first place it is instantiated with an unsuitable type.
 For a code generator,
@@ -377,18 +376,18 @@ Rust guarantees a fixed layout and calling convention only where it is requested
 for example for types marked `#[repr(C)]` and functions declared `extern "C"`,
 as needed at the boundary to C.
 For all other types,
-the compiler is free to reorder struct fields to minimise padding @rustreference,
+the compiler is free to reorder struct fields to minimise padding @RustReference,
 and to store the discriminant of an enum in otherwise invalid values of its payload.
 `Option<&T>` and `Option<Box<T>>`,
 for example,
 are guaranteed to be no larger than a pointer,
-because the null pointer is not a valid reference @ruststd.
+because the null pointer is not a valid reference @RustStd.
 C++ compilers are bound by the platform ABI instead,
 which on Linux and macOS is the Itanium C++ ABI or a variant of it.
 It fixes the member order of a class to its declaration order,
 and requires that a type with a non-trivial destructor,
 such as `std::unique_ptr`,
-is passed to a function through a temporary in memory rather than in a register @itaniumabi.
+is passed to a function through a temporary in memory rather than in a register @ItaniumABI.
 Its Rust counterpart `Box` has no such restriction.
 
 The fourth is that the stricter rules of Rust give the compiler more information to optimise with.
@@ -408,14 +407,13 @@ fn add_twice(a: &mut i32, b: &i32) {
 
 With GCC and `rustc` at the highest optimisation level,
 the Rust version indeed compiles to a single load of `b` and a single store to `a`,
-while the C++ version loads `b` and stores `a` twice.
-C offers the `restrict` qualifier to make the same promise,
-and C++ compilers offer it as the non-standard extension `__restrict`,
+while the C++ version loads `b` and stores `a` twice @AddTwiceGodbolt.
+C offers the `restrict` qualifier to make the same promise @C99,
+and C++ compilers offer it as the non-standard extension `__restrict` @GCCRestrict,
 but in both cases the programmer has to uphold it without any check,
 and a violation is undefined behaviour.
 In Rust,
 the borrow checker establishes the guarantee,
-and `rustc` passes it on to LLVM by default since version 1.54 @rustreleases.
+and `rustc` passes it on to LLVM by default since version 1.54 @Rust1.54.
 The same code can therefore compile to faster machine code in Rust than in C++,
-although how much this matters depends on how much of a program the compiler cannot otherwise prove free of aliasing.
-
+although how much this matters depends on how much of a program the compiler cannot otherwise prove free of aliasing @Aliasing.

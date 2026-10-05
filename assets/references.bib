@@ -168,3 +168,244 @@
   keywords = {Computer languages;Context;Software reliability;Program processors;Law;Program analysis;program verification;security;software reliability;type checking;typestate},
   doi      = {10.1109/TSE.1986.6312929}
 }
+
+@inproceedings{Turing,
+  author    = {Buck, J.T. and Lee, E.A.},
+  booktitle = {1993 IEEE International Conference on Acoustics, Speech, and Signal Processing},
+  title     = {Scheduling dynamic dataflow graphs with bounded memory using the token flow model},
+  year      = {1993},
+  volume    = {1},
+  number    = {},
+  pages     = {429-432 vol.1},
+  keywords  = {Dynamic scheduling;System recovery;Digital signal processing;Signal processing algorithms;Analytical models;Pipelines;Hardware;Parallel processing;Parallel machines;Data analysis},
+  doi       = {10.1109/ICASSP.1993.319147}
+}
+
+@techreport{CALReport,
+  author      = {Eker, Johan and Janneck, Jörn W.},
+  title       = {CAL Language Report: Specification of the CAL Actor Language},
+  institution = {Electronics Research Laboratory, University of California at Berkeley},
+  number      = {UCB/ERL M03/48},
+  year        = {2003},
+  month       = {12},
+  url         = {https://ptolemy.berkeley.edu/projects/embedded/caltrop/docs/LanguageReport/CLR-1.0-r1.pdf},
+  urldate     = {2026-08-24}
+}
+
+@article{ActorClassification,
+  title     = {Classification of dataflow actors with satisfiability and abstract interpretation},
+  author    = {Wipliez, Matthieu and Raulet, Micka{\"e}l},
+  journal   = {International Journal of Embedded and Real-Time Communication Systems (IJERTCS)},
+  volume    = {3},
+  number    = {1},
+  pages     = {49--69},
+  year      = {2012},
+  publisher = {IGI Global Scientific Publishing}
+}
+
+@inproceedings{CALTradeoff,
+  author    = {Eker, Johan and Janneck, Jorn W.},
+  booktitle = {2012 Conference Record of the Forty Sixth Asilomar Conference on Signals, Systems and Computers (ASILOMAR)},
+  title     = {Dataflow programming in CAL—balancing expressiveness, analyzability, and implementability},
+  year      = {2012},
+  volume    = {},
+  number    = {},
+  pages     = {1120-1124},
+  keywords  = {Programming;Hardware;Multicore processing;Decoding;Transform coding;Computational modeling;Codes;Standards;Videos;Video coding},
+  doi       = {10.1109/ACSSC.2012.6489194}
+}
+
+@article{RVC-CAL,
+  author     = {Bhattacharyya, Shuvra S. and Eker, Johan and Janneck, J{\"o}rn W. and Lucarz, Christophe and Mattavelli, Marco and Raulet, Micka{\"e}l},
+  title      = {Overview of the MPEG Reconfigurable Video Coding Framework},
+  year       = {2011},
+  issue_date = {May       2011},
+  publisher  = {Kluwer Academic Publishers},
+  address    = {USA},
+  volume     = {63},
+  number     = {2},
+  issn       = {1939-8018},
+  url        = {https://doi.org/10.1007/s11265-009-0399-3},
+  doi        = {10.1007/s11265-009-0399-3},
+  abstract   = {Video coding technology in the last 20 years has evolved producing a variety of different and complex algorithms and coding standards. So far the specification of such standards, and of the algorithms that build them, has been done case by case providing monolithic textual and reference software specifications in different forms and programming languages. However, very little attention has been given to provide a specification formalism that explicitly presents common components between standards, and the incremental modifications of such monolithic standards. The MPEG Reconfigurable Video Coding (RVC) framework is a new ISO standard currently under its final stage of standardization, aiming at providing video codec specifications at the level of library components instead of monolithic algorithms. The new concept is to be able to specify a decoder of an existing standard or a completely new configuration that may better satisfy application-specific constraints by selecting standard components from a library of standard coding algorithms. The possibility of dynamic configuration and reconfiguration of codecs also requires new methodologies and new tools for describing the new bitstream syntaxes and the parsers of such new codecs. The RVC framework is based on the usage of a new actor/ dataflow oriented language called CAL for the specification of the standard library and instantiation of the RVC decoder model. This language has been specifically designed for modeling complex signal processing systems. CAL dataflow models expose the intrinsic concurrency of the algorithms by employing the notions of actor programming and dataflow. The paper gives an overview of the concepts and technologies building the standard RVC framework and the non standard tools supporting the RVC model from the instantiation and simulation of the CAL model to software and/or hardware code synthesis.},
+  journal    = {J. Signal Process. Syst.},
+  month      = may,
+  pages      = {251–263},
+  numpages   = {13},
+  keywords   = {CAL actor language, Code synthesis, Dataflow programming, Reconfigurable Video Coding}
+}
+
+@techreport{RVCStandard,
+  author      = {{ISO/IEC}},
+  institution = {International Organization for Standardization},
+  address     = {Geneva, Switzerland},
+  title       = {Information technology -- MPEG systems technologies -- Part 4: Codec configuration representation},
+  type        = {Standard},
+  number      = {ISO/IEC 23001-4:2017},
+  edition     = {4},
+  date        = {2017-08},
+  url         = {https://www.iso.org/standard/70608.html}
+}
+
+@misc{Rustonomicon,
+  author  = {{The Rust Project Developers}},
+  title   = {The Rustonomicon},
+  url     = {https://doc.rust-lang.org/nomicon/},
+  urldate = {2026-10-01}
+}
+
+@misc{RustStd,
+  author  = {{The Rust Project Developers}},
+  title   = {Rust Standard Library},
+  url     = {https://doc.rust-lang.org/std/},
+  urldate = {2026-10-05}
+}
+
+@article{UnsafeRust,
+  author     = {Astrauskas, Vytautas and Matheja, Christoph and Poli, Federico and M{\"u}ller, Peter and Summers, Alexander J.},
+  title      = {How do programmers use unsafe rust?},
+  year       = {2020},
+  issue_date = {November 2020},
+  publisher  = {Association for Computing Machinery},
+  address    = {New York, NY, USA},
+  volume     = {4},
+  number     = {OOPSLA},
+  url        = {https://doi.org/10.1145/3428204},
+  doi        = {10.1145/3428204},
+  abstract   = {Rust’s ownership type system enforces a strict discipline on how memory locations are accessed and shared. This discipline allows the compiler to statically prevent memory errors, data races, inadvertent side effects through aliasing, and other errors that frequently occur in conventional imperative programs. However, the restrictions imposed by Rust’s type system make it difficult or impossible to implement certain designs, such as data structures that require aliasing (e.g. doubly-linked lists and shared caches). To work around this limitation, Rust allows code blocks to be declared as unsafe and thereby exempted from certain restrictions of the type system, for instance, to manipulate C-style raw pointers. Ensuring the safety of unsafe code is the responsibility of the programmer. However, an important assumption of the Rust language, which we dub the Rust hypothesis, is that programmers use Rust by following three main principles: use unsafe code sparingly, make it easy to review, and hide it behind a safe abstraction such that client code can be written in safe Rust. Understanding how Rust programmers use unsafe code and, in particular, whether the Rust hypothesis holds is essential for Rust developers and testers, language and library designers, as well as tool developers. This paper studies empirically how unsafe code is used in practice by analysing a large corpus of Rust projects to assess the validity of the Rust hypothesis and to classify the purpose of unsafe code. We identify queries that can be answered by automatically inspecting the program’s source code, its intermediate representation MIR, as well as type information provided by the Rust compiler; we complement the results by manual code inspection. Our study supports the Rust hypothesis partially: While most unsafe code is simple and well-encapsulated, unsafe features are used extensively, especially for interoperability with other languages.},
+  journal    = {Proc. ACM Program. Lang.},
+  month      = nov,
+  articleno  = {136},
+  numpages   = {27},
+  keywords   = {Rust, Rust hypothesis, empirical study, unsafe code}
+}
+
+@techreport{ISO26262,
+  author      = {{ISO}},
+  institution = {International Organization for Standardization},
+  address     = {Geneva, Switzerland},
+  title       = {Road vehicles -- Functional safety -- Part 8: Supporting processes},
+  type        = {Standard},
+  number      = {ISO 26262-8:2018},
+  edition     = {2},
+  date        = {2018-12},
+  url         = {https://www.iso.org/standard/68390.html}
+}
+
+@inproceedings{CompCert,
+  title        = {{CompCert - A Formally Verified Optimizing Compiler}},
+  author       = {Leroy, Xavier and Blazy, Sandrine and K{\"a}stner, Daniel and Schommer, Bernhard and Pister, Markus and Ferdinand, Christian},
+  url          = {https://inria.hal.science/hal-01238879},
+  booktitle    = {{ERTS 2016: Embedded Real Time Software and Systems, 8th European Congress}},
+  address      = {Toulouse, France},
+  organization = {{SEE}},
+  year         = {2016},
+  month        = Jan,
+  pdf          = {https://inria.hal.science/hal-01238879v1/file/erts2016_compcert.pdf},
+  hal_id       = {hal-01238879},
+  hal_version  = {v1}
+}
+
+@techreport{Cpp20,
+  author      = {{ISO/IEC}},
+  institution = {International Organization for Standardization},
+  address     = {Geneva, Switzerland},
+  title       = {Programming languages -- C++},
+  type        = {Standard},
+  number      = {ISO/IEC 14882:2020},
+  edition     = {6},
+  date        = {2020-12},
+  url         = {https://www.iso.org/standard/79358.html}
+}
+
+@techreport{C99,
+  author      = {{ISO/IEC}},
+  institution = {International Organization for Standardization},
+  address     = {Geneva, Switzerland},
+  title       = {Programming languages -- C},
+  type        = {Standard},
+  number      = {ISO/IEC 9899:1999},
+  edition     = {2},
+  date        = {1999-12},
+  url         = {https://www.iso.org/standard/29237.html}
+}
+
+@misc{GCCRestrict,
+  author  = {{Free Software Foundation}},
+  title   = {Using the GNU Compiler Collection (GCC), Version 16.2: Restricting Pointer Aliasing},
+  url     = {https://gcc.gnu.org/onlinedocs/gcc-16.2.0/gcc/Restricted-Pointers.html},
+  urldate = {2026-10-05}
+}
+
+@misc{Rayon,
+  author  = {Matsakis, Niko and Stone, Josh},
+  title   = {Rayon: A Data Parallelism Library for Rust},
+  url     = {https://github.com/rayon-rs/rayon},
+  urldate = {2026-10-04}
+}
+
+@misc{DCG,
+  author  = {Krebs, Florian},
+  title   = {Dataflow\_Code\_Generator: Convert Dataflow Networks (CAL, XDF) to C++ Code},
+  url     = {https://github.com/Florian233/Dataflow_Code_Generator},
+  urldate = {2026-10-05}
+}
+
+@misc{ItaniumABI,
+  author  = {CodeSourcery and Compaq and EDG and HP and IBM and Intel and {Red Hat} and SGI},
+  title   = {Itanium C++ ABI},
+  url     = {https://itanium-cxx-abi.github.io/cxx-abi/abi.html},
+  urldate = {2026-10-05}
+}
+
+@misc{Rust1.54,
+  author  = {{The Rust Project Developers}},
+  title   = {Rust 1.54.0 Release Notes},
+  date    = {2021-07-29},
+  url     = {https://doc.rust-lang.org/releases.html#version-1540-2021-07-29},
+  urldate = {2026-10-05}
+}
+
+@misc{AddTwiceGodbolt,
+  author  = {{Compiler Explorer}},
+  title   = {add\_twice compiled with rustc 1.98.0 (-C opt-level=3) and x86-64 GCC 16.2 (-O3)},
+  url     = {https://godbolt.org/z/ETo5dqY17},
+  urldate = {2026-10-05}
+}
+
+@misc{Tokio,
+  title   = {Tokio},
+  url     = {https://tokio.rs/},
+  urldate = {2026-10-04}
+}
+
+@inproceedings{Ferrocene,
+  author    = {Pinho, André and Couto, Luis and Oliveira, José},
+  booktitle = {2019 IEEE International Symposium on Software Reliability Engineering Workshops (ISSREW)},
+  title     = {Towards Rust for Critical Systems},
+  year      = {2019},
+  volume    = {},
+  number    = {},
+  pages     = {19-24},
+  keywords  = {Industries;Productivity;Human computer interaction;Encoding;System software;Software reliability;Aerospace industry;Guidelines;Software development management;Lenses;Rust;Critical Systems;Embedded Systems},
+  doi       = {10.1109/ISSREW.2019.00036}
+}
+
+@article{Aliasing,
+  author     = {Jung, Ralf and Dang, Hoang-Hai and Kang, Jeehoon and Dreyer, Derek},
+  title      = {Stacked borrows: an aliasing model for Rust},
+  year       = {2019},
+  issue_date = {January 2020},
+  publisher  = {Association for Computing Machinery},
+  address    = {New York, NY, USA},
+  volume     = {4},
+  number     = {POPL},
+  url        = {https://doi.org/10.1145/3371109},
+  doi        = {10.1145/3371109},
+  abstract   = {Type systems are useful not just for the safety guarantees they provide, but also for helping compilers generate more efficient code by simplifying important program analyses. In Rust, the type system imposes a strict discipline on pointer aliasing, and it is an express goal of the Rust compiler developers to make use of that alias information for the purpose of program optimizations that reorder memory accesses. The problem is that Rust also supports unsafe code, and programmers can write unsafe code that bypasses the usual compiler checks to violate the aliasing discipline. To strike a balance between optimizations and unsafe code, the language needs to provide a set of rules such that unsafe code authors can be sure, if they are following these rules, that the compiler will preserve the semantics of their code despite all the optimizations it is doing. In this work, we propose Stacked Borrows, an operational semantics for memory accesses in Rust. Stacked Borrows defines an aliasing discipline and declares programs violating it to have undefined behavior, meaning the compiler does not have to consider such programs when performing optimizations. We give formal proofs (mechanized in Coq) showing that this rules out enough programs to enable optimizations that reorder memory accesses around unknown code and function calls, based solely on intraprocedural reasoning. We also implemented this operational model in an interpreter for Rust and ran large parts of the Rust standard library test suite in the interpreter to validate that the model permits enough real-world unsafe Rust code.},
+  journal    = {Proc. ACM Program. Lang.},
+  month      = dec,
+  articleno  = {41},
+  numpages   = {32},
+  keywords   = {Rust, alias analysis, operational semantics, program transformation}
+}
