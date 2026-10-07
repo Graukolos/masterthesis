@@ -351,6 +351,13 @@
   urldate = {2026-10-05}
 }
 
+@misc{DPNGenerator,
+  author  = {Krebs, Florian},
+  title   = {DPN\_Generator},
+  url     = {https://github.com/Florian233/DPN_Generator},
+  urldate = {2026-10-05}
+}
+
 @misc{ItaniumABI,
   author  = {CodeSourcery and Compaq and EDG and HP and IBM and Intel and {Red Hat} and SGI},
   title   = {Itanium C++ ABI},
@@ -408,4 +415,217 @@
   articleno  = {41},
   numpages   = {32},
   keywords   = {Rust, alias analysis, operational semantics, program transformation}
+}
+
+@article{Flamegraph,
+  title     = {The flame graph},
+  author    = {Gregg, Brendan},
+  journal   = {Communications of the ACM},
+  volume    = {59},
+  number    = {6},
+  pages     = {48--57},
+  year      = {2016},
+  publisher = {ACM New York, NY, USA}
+}
+
+@misc{CargoFlamegraph,
+  author  = {{The flamegraph-rs Contributors}},
+  title   = {cargo-flamegraph, version 0.6.14},
+  url     = {https://github.com/flamegraph-rs/flamegraph},
+  urldate = {2026-10-05}
+}
+
+@misc{Samply,
+  author  = {Stange, Markus},
+  title   = {samply, version 0.13.1},
+  url     = {https://github.com/mstange/samply},
+  urldate = {2026-10-05}
+}
+
+@misc{Cxx,
+  author  = {Tolnay, David},
+  title   = {CXX: Safe Interop between Rust and C++, version 1.0.199},
+  url     = {https://github.com/dtolnay/cxx},
+  urldate = {2026-10-05}
+}
+
+@misc{OrcApps,
+  author  = {{The Orcc Contributors}},
+  title   = {Orc-apps: Open RVC-CAL Applications, commit 2059de5},
+  url     = {https://github.com/orcc/orc-apps},
+  urldate = {2026-10-05}
+}
+
+@misc{OrccRepo,
+  author  = {{The Orcc Contributors}},
+  title   = {Orcc: Open RVC-CAL Compiler},
+  url     = {https://github.com/orcc/orcc},
+  urldate = {2026-10-05}
+}
+
+@article{Tycho,
+  author     = {Cedersj{\"o}, Gustav and Janneck, J{\"o}rn W.},
+  title      = {T{\"y}cho: A Framework for Compiling Stream Programs},
+  year       = {2019},
+  issue_date = {November 2019},
+  publisher  = {Association for Computing Machinery},
+  address    = {New York, NY, USA},
+  volume     = {18},
+  number     = {6},
+  issn       = {1539-9087},
+  url        = {https://doi.org/10.1145/3362692},
+  doi        = {10.1145/3362692},
+  abstract   = {Many application areas for embedded systems, such as DSP, media coding, and image processing, are based on stream processing. Stream programs in these areas are often naturally described as graphs, where nodes are computational kernels that send data over the edges. This structure also exhibits large amounts of concurrency, because the kernels can execute independently as long as there are data to process on the edges. The explicit data dependencies also help making efficient sequential implementations of such programs, allowing programs to be more portable between platforms with various degrees of parallelism.The kernels can be expressed in many different ways; for example, as imperative programs with read and write statements for the communication or as a set of actions that can be performed and conditions for when these actions can be executed. Traditionally, there has been a tension between how the kernels are expressed and how efficiently they can be implemented. There are very efficient implementation techniques for stream programs with restricted expressiveness, such as synchronous dataflow.In this article, we present a framework for building stream program compilers that we call T{\"y}cho. At the core of this framework is a common kernel representation, based on a machine model for stream program kernels called actor machine, on which transformations and optimizations are performed. Both imperative and action-based kernels are translated to this common representation, making the same optimizations applicable to different kinds of kernels, and even across source language boundaries. An actor machine is described by the steps of execution that a kernel can take, and the conditions for taking them, together with a controller that decides how the conditions are tested and the steps are taken.We outline how kernels of an imperative process language and an action-based language are decomposed and translated to the common kernel representation, and we describe a simple backend that generates sequential C code from this representation. We present optimization heuristics of the decision process in the controller that we evaluate using a few dozen kernels from a video decoder with various degrees of complexity. We also present kernel fusion, by merging the controllers of actor machines, as a way of scheduling kernels on the same processor, which we compare to prior art.},
+  journal    = {ACM Trans. Embed. Comput. Syst.},
+  month      = dec,
+  articleno  = {120},
+  numpages   = {25},
+  keywords   = {stream program, dataflow with firing, Kahn process networks, Compiler}
+}
+
+@inproceedings{Turnus,
+  author    = {Brunei, Simone Casale and Mattavelli, Marco and Janneck, Jörn W.},
+  booktitle = {2013 IEEE International Symposium on Circuits and Systems (ISCAS)},
+  title     = {TURNUS: A design exploration framework for dataflow system design},
+  year      = {2013},
+  volume    = {},
+  number    = {},
+  pages     = {654-654},
+  keywords  = {Optimization;Standards;Throughput;Design methodology;Space exploration;Transform coding;Educational institutions},
+  doi       = {10.1109/ISCAS.2013.6571927}
+}
+
+@misc{StreamblocksRepo,
+  author  = {{The StreamBlocks Contributors}},
+  title   = {StreamBlocks},
+  url     = {https://github.com/streamblocks},
+  urldate = {2026-10-05}
+}
+
+@inproceedings{ActorMachines,
+  author    = {Janneck, Jorn W.},
+  booktitle = {2011 Conference Record of the Forty Fifth Asilomar Conference on Signals, Systems and Computers (ASILOMAR)},
+  title     = {A machine model for dataflow actors and its applications},
+  year      = {2011},
+  volume    = {},
+  number    = {},
+  pages     = {756-760},
+  keywords  = {Computational modeling;Software;Testing;Processor scheduling;Analytical models;Signal processing;Buildings},
+  doi       = {10.1109/ACSSC.2011.6190107}
+}
+
+@article{Ptolemy,
+  author   = {Eker, J. and Janneck, J.W. and Lee, E.A. and Jie Liu and Xiaojun Liu and Ludvig, J. and Neuendorffer, S. and Sachs, S. and Yuhong Xiong},
+  journal  = {Proceedings of the IEEE},
+  title    = {Taming heterogeneity - the Ptolemy approach},
+  year     = {2003},
+  volume   = {91},
+  number   = {1},
+  pages    = {127-144},
+  keywords = {Embedded system;Embedded computing;Electronic switching systems;Computational modeling;Amorphous materials;Embedded software;Software systems;Design methodology;Microelectronics},
+  doi      = {10.1109/JPROC.2002.805829}
+}
+
+@book{PtolemyII,
+  title  = {System design, modeling, and simulation: using Ptolemy II},
+  author = {Ptolemaeus, Claudius},
+  volume = {1}
+}
+
+@article{MAPS,
+  author   = {Castrillon, Jeronimo and Leupers, Rainer and Ascheid, Gerd},
+  journal  = {IEEE Transactions on Industrial Informatics},
+  title    = {MAPS: Mapping Concurrent Dataflow Applications to Heterogeneous MPSoCs},
+  year     = {2013},
+  volume   = {9},
+  number   = {1},
+  pages    = {527-545},
+  keywords = {Schedules;Estimation;Synchronization;Programming;Hardware;Job shop scheduling;Composability;dataflow graphs;hardware scheduler;heterogeneous;mapping;MPSoC;real-time;scheduling},
+  doi      = {10.1109/TII.2011.2173941}
+}
+
+@article{LF,
+  author     = {Lohstroh, Marten and Menard, Christian and Bateni, Soroush and Lee, Edward A.},
+  title      = {Toward a Lingua Franca for Deterministic Concurrent Systems},
+  year       = {2021},
+  issue_date = {July 2021},
+  publisher  = {Association for Computing Machinery},
+  address    = {New York, NY, USA},
+  volume     = {20},
+  number     = {4},
+  issn       = {1539-9087},
+  url        = {https://doi.org/10.1145/3448128},
+  doi        = {10.1145/3448128},
+  abstract   = {Many programming languages and programming frameworks focus on parallel and distributed computing. Several frameworks are based on actors, which provide a more disciplined model for concurrency than threads. The interactions between actors, however, if not constrained, admit nondeterminism. As a consequence, actor programs may exhibit unintended behaviors and are less amenable to rigorous testing. We show that nondeterminism can be handled in a number of ways, surveying dataflow dialects, process networks, synchronous-reactive models, and discrete-event models. These existing approaches, however, tend to require centralized control, pose challenges to modular system design, or introduce a single point of failure. We describe “reactors,” a new coordination model that combines ideas from several of these approaches to enable determinism while preserving much of the style of actors. Reactors promote modularity and allow for distributed execution. By using a logical model of time that can be associated with physical time, reactors also provide control over timing. Reactors also expose parallelism that can be exploited on multicore machines and in distributed configurations without compromising determinacy.},
+  journal    = {ACM Trans. Embed. Comput. Syst.},
+  month      = may,
+  articleno  = {36},
+  numpages   = {27},
+  keywords   = {determinism, coordination language, concurrency, Polyglot}
+}
+
+@article{LFPerformance,
+  author     = {Menard, Christian and Lohstroh, Marten and Bateni, Soroush and Chorlian, Matthew and Deng, Arthur and Donovan, Peter and Fournier, Cl{\'e}ment and Lin, Shaokai and Suchert, Felix and Tanneberger, Tassilo and Kim, Hokeun and Castrillon, Jeronimo and Lee, Edward A.},
+  title      = {High-performance Deterministic Concurrency Using Lingua Franca},
+  year       = {2023},
+  issue_date = {December 2023},
+  publisher  = {Association for Computing Machinery},
+  address    = {New York, NY, USA},
+  volume     = {20},
+  number     = {4},
+  issn       = {1544-3566},
+  url        = {https://doi.org/10.1145/3617687},
+  doi        = {10.1145/3617687},
+  abstract   = {Actor frameworks and similar reactive programming techniques are widely used for building concurrent systems. They promise to be efficient and scale well to a large number of cores or nodes in a distributed system. However, they also expose programmers to nondeterminism, which often makes implementations hard to understand, debug, and test. The recently proposed reactor model is a promising alternative that enables deterministic concurrency. In this article, we present an efficient, parallel implementation of reactors and demonstrate that the determinacy of reactors does not imply a loss in performance. To show this, we evaluate Lingua Franca (LF), a reactor-oriented coordination language. LF equips mainstream programming languages with a deterministic concurrency model that automatically takes advantage of opportunities to exploit parallelism. Our implementation of the Savina benchmark suite demonstrates that, in terms of execution time, the runtime performance of LF programs even exceeds popular and highly optimized actor frameworks. We compare against Akka and CAF, which LF outperforms by 1.86{\texttimes} and 1.42{\texttimes}, respectively.},
+  journal    = {ACM Trans. Archit. Code Optim.},
+  month      = oct,
+  articleno  = {48},
+  numpages   = {29},
+  keywords   = {Coordination, concurrency, determinism, performance}
+}
+
+@inproceedings{Naiad,
+  author    = {Murray, Derek G. and McSherry, Frank and Isaacs, Rebecca and Isard, Michael and Barham, Paul and Abadi, Mart{\'i}n},
+  title     = {Naiad: a timely dataflow system},
+  year      = {2013},
+  isbn      = {9781450323888},
+  publisher = {Association for Computing Machinery},
+  address   = {New York, NY, USA},
+  url       = {https://doi.org/10.1145/2517349.2522738},
+  doi       = {10.1145/2517349.2522738},
+  abstract  = {Naiad is a distributed system for executing data parallel, cyclic dataflow programs. It offers the high throughput of batch processors, the low latency of stream processors, and the ability to perform iterative and incremental computations. Although existing systems offer some of these features, applications that require all three have relied on multiple platforms, at the expense of efficiency, maintainability, and simplicity. Naiad resolves the complexities of combining these features in one framework.A new computational model, timely dataflow, underlies Naiad and captures opportunities for parallelism across a wide class of algorithms. This model enriches dataflow computation with timestamps that represent logical points in the computation and provide the basis for an efficient, lightweight coordination mechanism.We show that many powerful high-level programming models can be built on Naiad's low-level primitives, enabling such diverse tasks as streaming data analysis, iterative machine learning, and interactive graph mining. Naiad outperforms specialized systems in their target application domains, and its unique features enable the development of new high-performance applications.},
+  booktitle = {Proceedings of the Twenty-Fourth ACM Symposium on Operating Systems Principles},
+  pages     = {439–455},
+  numpages  = {17},
+  location  = {Farminton, Pennsylvania},
+  series    = {SOSP '13}
+}
+
+@misc{Hydro,
+  title         = {New Directions in Cloud Programming},
+  author        = {Alvin Cheung and Natacha Crooks and Joseph M. Hellerstein and Mae Milano},
+  year          = {2021},
+  eprint        = {2101.01159},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.DC},
+  url           = {https://arxiv.org/abs/2101.01159}
+}
+
+@inproceedings{Actix,
+  author    = {G K, Yuvaraaj and Appar, Dhakshayan and G, Muthupandi and Pavithra, S},
+  booktitle = {2025 International Conference on Computing and Communication Technologies (ICCCT)},
+  title     = {Harnessing Memory Safety and Asynchronous Concurrency in Rust's Web Framework Ecosystem for High-Performance Web Applications},
+  year      = {2025},
+  volume    = {},
+  number    = {},
+  pages     = {1-6},
+  keywords  = {Concurrent computing;Rockets;Web services;Scalability;Ecosystems;Memory management;Buildings;Syntactics;Real-time systems;Safety;Asynchronous concurrency;High-performance web applications;Actix Web;Rocket;Warp;Axum;concurrency model},
+  doi       = {10.1109/ICCCT63501.2025.11020107}
+}
+
+@misc{Crossbeam,
+  author  = {{The Crossbeam Contributors}},
+  title   = {Crossbeam},
+  url     = {https://github.com/crossbeam-rs/crossbeam},
+  urldate = {2026-10-07}
 }
