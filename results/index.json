@@ -17,7 +17,7 @@
       "cores": 8,
       "threads": 16,
       "ram_gb": 31,
-      "kernel": "7.2.4-200.fc44.x86_64",
+      "kernel": "7.2.9-200.fc44.x86_64",
       "governor": "powersave"
     },
     "rpi": {
@@ -25,7 +25,7 @@
       "cores": 4,
       "threads": 4,
       "ram_gb": 4,
-      "kernel": "7.2.4-200.fc44.aarch64",
+      "kernel": "7.2.8-200.fc44.aarch64",
       "governor": "schedutil"
     }
   },
@@ -33,12 +33,12 @@
     {
       "experiment": "baseline",
       "machine": "rpi",
-      "date": "2026-09-11",
+      "date": "2026-10-11",
       "toolchain": {
-        "rustc": "1.98.0 (88d9e12ae 2026-08-18) (Fedora 1.98.0-1.fc44)",
+        "rustc": "1.98.1 (48a229cea 2026-09-01) (Fedora 1.98.1-1.fc44)",
         "gcc": "16.2.1",
         "hyperfine": "1.20.0",
-        "crt": "80e3b6c",
+        "crt": "504f0ff",
         "dcg": "cca4597"
       },
       "params": {
@@ -306,12 +306,12 @@
     {
       "experiment": "budget-scaling",
       "machine": "rpi",
-      "date": "2026-09-13",
+      "date": "2026-10-12",
       "toolchain": {
-        "rustc": "1.98.0 (88d9e12ae 2026-08-18) (Fedora 1.98.0-1.fc44)",
+        "rustc": "1.98.1 (48a229cea 2026-09-01) (Fedora 1.98.1-1.fc44)",
         "gcc": "16.2.1",
         "hyperfine": "1.20.0",
-        "crt": "80e3b6c",
+        "crt": "504f0ff",
         "dcg": "cca4597"
       },
       "params": {
@@ -2116,12 +2116,12 @@
     {
       "experiment": "cap-scaling",
       "machine": "rpi",
-      "date": "2026-09-12",
+      "date": "2026-10-11",
       "toolchain": {
-        "rustc": "1.98.0 (88d9e12ae 2026-08-18) (Fedora 1.98.0-1.fc44)",
+        "rustc": "1.98.1 (48a229cea 2026-09-01) (Fedora 1.98.1-1.fc44)",
         "gcc": "16.2.1",
         "hyperfine": "1.20.0",
-        "crt": "80e3b6c",
+        "crt": "504f0ff",
         "dcg": "cca4597"
       },
       "params": {
@@ -4440,12 +4440,12 @@
     {
       "experiment": "core-scaling",
       "machine": "rpi",
-      "date": "2026-09-11",
+      "date": "2026-10-11",
       "toolchain": {
-        "rustc": "1.98.0 (88d9e12ae 2026-08-18) (Fedora 1.98.0-1.fc44)",
+        "rustc": "1.98.1 (48a229cea 2026-09-01) (Fedora 1.98.1-1.fc44)",
         "gcc": "16.2.1",
         "hyperfine": "1.20.0",
-        "crt": "80e3b6c",
+        "crt": "504f0ff",
         "dcg": "cca4597"
       },
       "params": {
@@ -5469,12 +5469,12 @@
     {
       "experiment": "baseline",
       "machine": "ryzen",
-      "date": "2026-09-10",
+      "date": "2026-10-08",
       "toolchain": {
-        "rustc": "1.98.0 (88d9e12ae 2026-08-18) (Fedora 1.98.0-1.fc44)",
+        "rustc": "1.98.1 (48a229cea 2026-09-01) (Fedora 1.98.1-1.fc44)",
         "gcc": "16.2.1",
         "hyperfine": "1.20.0",
-        "crt": "80e3b6c",
+        "crt": "504f0ff",
         "dcg": "cca4597"
       },
       "params": {
@@ -5742,12 +5742,12 @@
     {
       "experiment": "budget-scaling",
       "machine": "ryzen",
-      "date": "2026-09-11",
+      "date": "2026-10-08",
       "toolchain": {
-        "rustc": "1.98.0 (88d9e12ae 2026-08-18) (Fedora 1.98.0-1.fc44)",
+        "rustc": "1.98.1 (48a229cea 2026-09-01) (Fedora 1.98.1-1.fc44)",
         "gcc": "16.2.1",
         "hyperfine": "1.20.0",
-        "crt": "80e3b6c",
+        "crt": "504f0ff",
         "dcg": "cca4597"
       },
       "params": {
@@ -7554,12 +7554,12 @@
     {
       "experiment": "cap-scaling",
       "machine": "ryzen",
-      "date": "2026-09-10",
+      "date": "2026-10-08",
       "toolchain": {
-        "rustc": "1.98.0 (88d9e12ae 2026-08-18) (Fedora 1.98.0-1.fc44)",
+        "rustc": "1.98.1 (48a229cea 2026-09-01) (Fedora 1.98.1-1.fc44)",
         "gcc": "16.2.1",
         "hyperfine": "1.20.0",
-        "crt": "80e3b6c",
+        "crt": "504f0ff",
         "dcg": "cca4597"
       },
       "params": {
@@ -9878,12 +9878,12 @@
     {
       "experiment": "core-scaling",
       "machine": "ryzen",
-      "date": "2026-09-10",
+      "date": "2026-10-08",
       "toolchain": {
-        "rustc": "1.98.0 (88d9e12ae 2026-08-18) (Fedora 1.98.0-1.fc44)",
+        "rustc": "1.98.1 (48a229cea 2026-09-01) (Fedora 1.98.1-1.fc44)",
         "gcc": "16.2.1",
         "hyperfine": "1.20.0",
-        "crt": "80e3b6c",
+        "crt": "504f0ff",
         "dcg": "cca4597"
       },
       "params": {
