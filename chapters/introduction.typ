@@ -61,7 +61,8 @@ The primary contributions of this thesis are as follows:
   a transpilation framework for generating Rust code from dataflow models. @Implementation
 - The implementation of execution backends for said framework based on different Rust concurrency frameworks,
   including Rayon @Rayon and Tokio @Tokio.
-- An evaluation of the generated implementations with respect to performance, modularity, and scalability.
+- An evaluation of the generated implementations with respect to performance and scalability,
+  against the C++ generator DCG on an embedded ARM board and an x86 desktop.
 - A typestate-based encoding of FSM action schedules that lifts the actor state into Rust's type system @Typestate1986.
 
 == Outline of the Thesis

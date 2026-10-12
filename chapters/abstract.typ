@@ -49,7 +49,7 @@
     Datenflussmodelle beschreiben Programme als Netzwerke von Aktoren,
     die ausschließlich über FIFO-Kanäle kommunizieren,
     wodurch ihre Parallelität explizit wird.
-    Bestehende Werkzeuge machen solche Netzwerke meist ausführbar,
+    Bestehende Werkzeuge führen solche Netzwerke meist aus,
     indem sie sie nach C oder C++ übersetzen.
     Diese Arbeit untersucht stattdessen Rust als Zielsprache,
     mit dem Ziel, Memory Safety, Freiheit von Data Races und moderne Build-Werkzeuge zu gewinnen,

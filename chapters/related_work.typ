@@ -47,7 +47,7 @@ the Open RVC-CAL Compiler,
 is the most widely used open toolchain for RVC-CAL @Orcc.
 It is built as a set of Eclipse plugins that provide an editor,
 a front end lowering RVC-CAL into a common intermediate representation,
-and a collection of backends generating C, HLS, Jade, LLVM IR, and Promela, from that representation.
+and a collection of backends generating C, HLS, Jade, LLVM IR and Promela from that representation.
 Its original motivation was the MPEG Reconfigurable Video Coding effort,
 in which video decoders are specified once as CAL networks and are then to be deployed on both software and hardware platforms @RVC-CAL.
 The application suite distributed alongside the compiler is a body of realistic CAL networks that is also used in this thesis,
@@ -107,7 +107,9 @@ One direct comparison with StreamBlocks was still carried out during development
 Of the networks introduced in @TestNetworks,
 `balanced` could be brought to run under StreamBlocks,
 and the resulting program outperformed both DCG and the generator presented here by roughly a factor of three.
-The observation therefore rests on a single network and is reported as such.
+This was an informal measurement,
+taken outside the procedure of @Methodology and on a single network,
+and it is reported as an observation rather than as a result.
 
 Two properties of the actor machine model are the likely explanation,
 and a single measurement does not separate them.
@@ -254,7 +256,7 @@ The translation of expressions, statements, actions and action selection that ma
 
 Rust also has an established set of dataflow and streaming libraries.
 Timely Dataflow implements the model introduced by Naiad @Naiad,
-in which nested timestamps and a distributed progress tracking protocol allow iterative and incremental computations to proceed asynchronously while still detecting when a round is complete,
+in which nested timestamps and a distributed progress tracking protocol allow iterative and incremental computations to proceed asynchronously while still detecting when a round is complete.
 Differential Dataflow builds incremental computation on top of it.
 The Hydro project pursues a related goal for distributed programming,
 compiling a dataflow intermediate representation to Rust for each node of a distributed system @Hydro.
@@ -302,9 +304,42 @@ not which library is preferable in the abstract.
       [StreamBlocks], [CAL, XDF], [C++, HLS], [compile time], [CPU and FPGA], [generator],
       [Ptolemy II], [model graph], [Java (interpreted)], [director], [JVM], [framework],
       [MAPS], [CPN], [C], [compile time], [heterogeneous MPSoC], [generator],
-      [Lingua Franca], [LF], [C, C++, Python, Rust, TypeScript, micro-LF], [run time], [CPU, distributed], [runtime and target],
+      [Lingua Franca], [LF], [C, C++, Python, Rust, TypeScript], [run time], [CPU, distributed], [runtime and target],
       [Timely Dataflow], [Rust API], [library], [run time], [cluster], [type system],
       table.hline(stroke: 0.8pt),
     )
   },
 ) <ComparisonTable>
+
+The last column divides the table.
+Every system that accepts CAL emits C, C++ or a hardware description,
+so the absence of data races in its generated software rests on the generator alone.
+In ORCC,
+the separation of producer and consumer depends on emitted index arithmetic and memory fences that no compiler checks.
+The original channels of DCG show how such code fails:
+their indices were plain `volatile` variables,
+and multithreaded runs lost tokens (@ChannelsAndPorts).
+The two systems that rely on the guarantees of Rust,
+the Rust target of Lingua Franca and Timely Dataflow,
+do not accept CAL.
+Lingua Franca leaves the bodies of its reactions to the programmer,
+and Timely Dataflow is a library that is programmed directly.
+
+The parallelism column shows a second pattern.
+The CAL compilers take the parallelism decision at compile time,
+by mapping actors onto threads or hardware from a file,
+from profiling data or by partitioning,
+and DCG falls back to guarded instances only where no mapping is given.
+Each of their backends commits to one execution model,
+so its effect cannot be measured separately from the rest of the tool.
+This work omits mapping entirely and leaves placement to the scheduler at run time.
+Its four backends share the same generated actor code,
+so the execution model is the only thing that changes between them.
+
+No existing system therefore translates CAL actors,
+including their guards,
+priorities and FSM schedules,
+into a target language whose type system excludes data races from the generated program.
+Nor does any compare several run-time execution models on identical generated actors.
+This thesis addresses both gaps,
+and measures against DCG what the guarantees of Rust cost relative to generated C++.
