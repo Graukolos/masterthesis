@@ -6,17 +6,13 @@
 #let thesis-date = datetime.today()
 
 // Helper to clear footer and header on empty pages
-#let _blank-pages = state("_blank-pages", ())
+#let _is-blank-page(p) = query(<_cleardoublepage>).any(m => {
+  let q = m.location().page()
+  calc.odd(q) and q + 1 == p
+})
 
 // Implement open right
 #let cleardoublepage = {
-  context {
-    let p = here().page()
-    if calc.odd(p) {
-      _blank-pages.update(arr => if arr.contains(p + 1) { arr } else {
-        arr + (p + 1,)
-      })
-    }
-  }
+  [#metadata(none)<_cleardoublepage>]
   pagebreak(to: "odd", weak: true)
 }

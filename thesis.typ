@@ -1,4 +1,6 @@
 #import "assets/variables.typ": *
+#import "assets/abbreviations.typ": abbreviations
+#import "@preview/glossarium:0.5.10": make-glossary, print-glossary, register-glossary
 
 #let chapter-word = state("chapter-word", "Chapter")
 
@@ -18,7 +20,7 @@
   header: context {
     let p = here().page()
     // Empty pages inserted by cleardoublepage -> no header
-    if _blank-pages.final().contains(p) { return none }
+    if _is-blank-page(p) { return none }
     // First page of chapter has no header
     let chapter-here = query(heading.where(level: 1)).filter(h => (
       h.location().page() == p
@@ -64,7 +66,7 @@
   footer: context {
     let p = here().page()
     // Empty pages inserted by cleardoublepage -> no footer
-    if _blank-pages.final().contains(p) { return none }
+    if _is-blank-page(p) { return none }
     let elems = query(heading.where(level: 1).before(here()))
     if elems.len() == 0 { return none }
     let h = elems.last()
@@ -126,6 +128,9 @@
 // Extend spacing around figures etc.
 #show figure: set block(above: 1.8em, below: 1.8em)
 #set figure(gap: 1em)
+
+#show: make-glossary
+#register-glossary(abbreviations)
 
 // Code listings style:
 // - tab=4
@@ -195,26 +200,23 @@
 #set math.equation(numbering: "(1)")
 
 // Figures/Tables/Listings numbered per chapter: 5.1, 5.2, ... and A.1 in the appendix
-#set figure(numbering: n => context {
-  let chapters = query(heading.where(level: 1).before(here()))
-  if chapters.len() == 0 { return numbering("1", n) }
-  let chapter = chapters.last()
-  if chapter.numbering == none { return numbering("1", n) }
-  let nums = counter(heading).at(chapter.location())
-  numbering(chapter.numbering, ..nums) + "." + str(n)
-})
+#let chapter-figures(body, pattern: "1.1") = context {
+  let chapter = counter(heading).get().first() + 1
+  set figure(numbering: n => numbering(pattern, chapter, n))
+  body
+}
 
-#include "chapters/introduction.typ"
+#chapter-figures(include "chapters/introduction.typ")
 #cleardoublepage
-#include "chapters/background.typ"
+#chapter-figures(include "chapters/background.typ")
 #cleardoublepage
-#include "chapters/related_work.typ"
+#chapter-figures(include "chapters/related_work.typ")
 #cleardoublepage
-#include "chapters/implementation.typ"
+#chapter-figures(include "chapters/implementation.typ")
 #cleardoublepage
-#include "chapters/evaluation.typ"
+#chapter-figures(include "chapters/evaluation.typ")
 #cleardoublepage
-#include "chapters/conclusion.typ"
+#chapter-figures(include "chapters/conclusion.typ")
 
 // List of Figures/Listings/Tables; only if they contain elements
 #show outline: set heading(numbering: none, outlined: true)
@@ -231,6 +233,13 @@
   outline(target: figure.where(kind: table), title: "List of Tables")
 }
 
+#cleardoublepage
+#[
+  #set heading(numbering: none)
+  = List of Abbreviations
+  #print-glossary(abbreviations, show-all: true, disable-back-references: true)
+]
+
 // Appendix
 #cleardoublepage
 #chapter-word.update("Appendix")
@@ -239,7 +248,7 @@
   numbering: "A.1",
   supplement: it => if it.depth == 1 { [Appendix] } else { [Section] },
 )
-#include "chapters/appendix.typ"
+#chapter-figures(include "chapters/appendix.typ", pattern: "A.1")
 
 // Bibliography
 #cleardoublepage

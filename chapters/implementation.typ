@@ -4,10 +4,10 @@
 
 == Overview
 
-The CAL to Rust Transpiler `crt` is a command line program written in Rust.
-It reads an XDF network and the CAL sources it references,
+The @cal to Rust Transpiler `crt` is a command line program written in Rust.
+It reads an @xdf network and the @cal sources it references,
 and writes a Cargo project that executes the network.
-The front end parses the input with the lexer and parser of DCG and converts the result into a Rust syntax tree.
+The front end parses the input with the lexer and parser of @dcg and converts the result into a Rust syntax tree.
 The code generator emits one Rust module per actor class,
 the channel types,
 and a `main` function that creates the instances and drives their execution.
@@ -17,6 +17,29 @@ There is no intermediate representation:
 all analyses,
 such as token rates or priority orders,
 work directly on the syntax tree of the actor being translated.
+@PipelineFigure shows these stages.
+
+#figure(
+  diagram(
+    node-stroke: 0.6pt,
+    node-corner-radius: 3pt,
+    spacing: (12mm, 10mm),
+    node((0, 0), [XDF network, \ CAL sources], stroke: none),
+    node((1, 0), [Lexer, parser and \ network reader of DCG]),
+    node((2, 0), [Conversion to a \ Rust syntax tree]),
+    node((2, 1), [Code generator]),
+    node((1, 1), [Parse-back and \ formatting]),
+    node((0, 1), [Cargo project], stroke: none),
+    edge((0, 0), (1, 0), "->"),
+    edge((1, 0), (2, 0), "->", [`cxx`]),
+    edge((2, 0), (2, 1), "->"),
+    edge((2, 1), (1, 1), "->", [text], label-side: left),
+    edge((1, 1), (0, 1), "->"),
+  ),
+  caption: [Stages of `crt`.
+    The front end runs C++ code of DCG through the `cxx` bridge (@ReuseFrontend),
+    all later stages are written in Rust.],
+) <PipelineFigure>
 
 @Scaffolding covers the front end and the command line interface,
 and @CodeEmission the infrastructure shared by all backends.
@@ -77,13 +100,13 @@ differences of a few percent between neighbouring frames are within sampling noi
 
 === Deliberate Limitations
 
-`crt` supports the subset of CAL that DCG supports,
+`crt` supports the subset of @cal that @dcg supports,
 and no more.
 Partly this follows from the reused front end,
 but it is also deliberate:
-DCG is the baseline of @Evaluation,
+@dcg is the baseline of @Evaluation,
 so a feature only `crt` supported would add effort without enabling any additional measurement.
-The excluded features are those listed by DCG @DCG:
+The excluded features are those listed by @dcg @DCG:
 `choose`,
 sets,
 collections and maps,
@@ -98,14 +121,14 @@ type inference for actors,
 imports with renaming,
 and non-constant token rates.
 For most of them,
-DCG names a supported alternative,
-such as FSM schedules instead of regular expressions.
+@dcg names a supported alternative,
+such as @fsm schedules instead of regular expressions.
 
-Like DCG,
+Like @dcg,
 `crt` assumes valid input.
 It performs no semantic analysis of its own,
 so errors such as an undeclared variable only surface when `rustc` compiles the generated project.
-`crt` also omits the stages of DCG behind its front end:
+`crt` also omits the stages of @dcg behind its front end:
 there is no actor classification,
 no mapping and no optimisation phase.
 Mapping is replaced by scheduling at run time in all four backends (@Positioning).
@@ -117,20 +140,20 @@ A practical advantage of Rust is its build tooling:
 Cargo fetches dependencies,
 runs build scripts and builds the crate from a single manifest @RustBook.
 `crt` keeps this on both sides of the translation.
-`crt` itself is a Cargo crate whose build script also compiles the reused C++ sources of DCG (@ReuseFrontend),
+`crt` itself is a Cargo crate whose build script also compiles the reused C++ sources of @dcg (@ReuseFrontend),
 and its output is again a Cargo project,
 with the backend's dependencies declared in the manifest and native C sources compiled by a generated build script.
 `cargo run --release` thus builds and runs a generated network.
-DCG instead emits C++ sources and optionally a basic CMake file,
+@dcg instead emits C++ sources and optionally a basic CMake file,
 to which native sources have to be added by hand @DCG.
 
 === Reusing the Lexer, Parser and Network Reader of DCG <ReuseFrontend>
 
 `crt` reuses the lexer,
-parser and network reader of DCG,
+parser and network reader of @dcg,
 which guarantees that both generators accept the same language.
-The fork of DCG used in this thesis carries a few fixes,
-among them for compilation with GCC and Clang and for parsing list constants.
+The fork of @dcg used in this thesis carries a few fixes,
+among them for compilation with @gcc and Clang and for parsing list constants.
 The baseline in @Evaluation is built from the same fork,
 so both generators parse their input with identical code.
 
@@ -142,22 +165,22 @@ such as references,
 strings and `UniquePtr`,
 and turns a C++ exception into an `Err` for functions declared to return a `Result`.
 The build script compiles the generated glue,
-two small shim files and four translation units of DCG,
+two small shim files and four translation units of @dcg,
 namely lexer,
 parser,
 syntax tree builder and network reader,
 into a static library.
-The rest of DCG is not compiled.
+The rest of @dcg is not compiled.
 
 The network crosses the boundary as plain _shared_ structs,
 which `cxx` lays out identically in both languages:
 the instances with their parameters,
 the edges,
 and the mapping from class names to files.
-The shim runs the network reader of DCG,
+The shim runs the network reader of @dcg,
 which also flattens hierarchical networks,
-copies the result into these structs and frees the objects of DCG.
-Since the reader takes its paths from a global configuration object normally filled by the `main` function of DCG,
+copies the result into these structs and frees the objects of @dcg.
+Since the reader takes its paths from a global configuration object normally filled by the `main` function of @dcg,
 which is not linked,
 the shim defines that object itself.
 
@@ -168,10 +191,16 @@ The node types are therefore _opaque_ to Rust,
 and the shim provides one accessor function per field (@BridgeListing),
 generated by a few preprocessor macros,
 almost 200 in total.
+In @BridgeListing,
+the node types `Action` and `Expression` are only declared (lines 5-6),
+so Rust can hold references to them but cannot see their fields.
+`parse_cal` returns the root of the tree (line 14),
+and the functions in lines 16-18 read the name of an action and its guard expressions,
+the latter as a length and one accessor per position.
 For polymorphic nodes,
 the shim returns a numeric tag determined by `dynamic_cast`,
 plus one downcast function per subclass.
-Node types that only the actor merging optimisation of DCG creates,
+Node types that only the actor merging optimisation of @dcg creates,
 such as return statements,
 are omitted,
 and the conversion stops with an error should one appear.
@@ -219,19 +248,22 @@ which `crt` reports with the offending file before stopping.
 === Command Line Interface <CLI>
 
 `crt` takes the top-level network file and the source directory for resolving class names,
-for example:
+as in @InvocationListing.
 
-```sh
-crt ZigBee/src/multitoken_tx/Top_ZigBee_tx.xdf ZigBee/src \
-    --backend rayon --out zigbee
-```
+#figure(
+  ```sh
+  crt ZigBee/src/multitoken_tx/Top_ZigBee_tx.xdf ZigBee/src \
+      --backend rayon --out zigbee
+  ```,
+  caption: [Invocation of `crt` that generates the `zigbee` network with the `rayon` backend.],
+) <InvocationListing>
 
 @CliTable lists the options.
 All of them are fixed at generation time,
 so the generated code needs no run-time switches and only depends on the crates its backend uses.
 The thread count is deliberately not fixed at generation time:
 the parallel backends size their thread pools at startup to the available cores (@ExecutionBackends),
-whereas DCG fixes it during code generation for its mapping.
+whereas @dcg fixes it during code generation for its mapping.
 
 #figure(
   {
@@ -258,19 +290,19 @@ whereas DCG fixes it during code generation for its mapping.
 ) <CliTable>
 
 The capacity applies to all channels,
-even though XDF allows a size per connection.
-DCG also takes a default FIFO size from the command line,
+even though @xdf allows a size per connection.
+@dcg also takes a default @fifo size from the command line,
 and since no test network specifies per-connection sizes,
 both generators run with identical capacities on every channel,
 which allows varying the capacity for both alike in @CapScaling.
 Without `--native-dir`,
 `crt` looks for native sources in `lib/native` next to the source directory,
-following the layout of the ORCC applications.
+following the layout of the @ORCC applications.
 
 === Class Path Resolution and Imported Units <ClassPathResolution>
 
-XDF instances name their class with a dotted path such as `common_tx.source`.
-The network reader of DCG replaces the dots with path separators and looks for a `.xdf` file,
+@xdf instances name their class with a dotted path such as `common_tx.source`.
+The network reader of @dcg replaces the dots with path separators and looks for a `.xdf` file,
 which it parses recursively and inlines as a subnetwork,
 prefixing the instance identifiers to keep them unique.
 Otherwise,
@@ -319,7 +351,7 @@ This section covers the parts of the generator that are independent of the actor
 ) <LayoutListing>
 
 Each actor class gets its own module,
-mirroring the one-file-per-actor structure of the CAL sources and keeping the files readable,
+mirroring the one-file-per-actor structure of the @cal sources and keeping the files readable,
 which a single generated file in early versions of `crt` was not.
 `chan.rs` holds the channel and port types and the capacity `CAP`.
 `main.rs` declares the modules,
@@ -330,7 +362,7 @@ which creates channels and instances,
 runs the initialize actions and starts the scheduler.
 Actor modules begin with `use super::*` to see everything at the crate root.
 Every file starts with `#![allow(warnings)]`,
-because the generated code keeps CAL names and contains unused variables and redundant parentheses,
+because the generated code keeps @cal names and contains unused variables and redundant parentheses,
 for which the warnings would not be actionable.
 
 The manifest names the package after the network.
@@ -355,7 +387,7 @@ The generator emits Rust source as text built with formatting macros,
 rather than as a syntax tree,
 for example with the `quote` crate.
 This keeps the templates close to the code they produce,
-and CAL expressions translate almost verbatim.
+and @cal expressions translate almost verbatim.
 Text,
 however,
 may be invalid Rust and is formatted inconsistently.
@@ -374,21 +406,21 @@ so the output does not depend on an installed tool or its configuration.
 
 === Identifier Mangling and Name Hygiene <NameHygiene>
 
-Every CAL name passes through one mangling function,
-which replaces characters other than ASCII letters,
+Every @cal name passes through one mangling function,
+which replaces characters other than @ascii letters,
 digits and underscores with underscores and prepends an underscore if the result is empty or starts with a digit.
-This mostly affects instance identifiers from XDF and from flattening.
+This mostly affects instance identifiers from @xdf and from flattening.
 Case is preserved,
-so CAL names stay recognisable.
+so @cal names stay recognisable.
 
 Names the generator introduces carry a fixed prefix per kind (@PrefixTable),
-so they cannot collide with CAL names or each other.
+so they cannot collide with @cal names or each other.
 The module prefix,
 for example,
 keeps an actor named `tokio` from shadowing the crate,
 and the port prefix separates a port from a state variable of the same name.
 Internal helpers start with two underscores,
-which CAL programs do not use in practice.
+which @cal programs do not use in practice.
 
 #figure(
   table(
@@ -416,7 +448,7 @@ the generator tracks the local variables in scope and the state variables of the
 Locals are emitted as they are,
 state variables as fields of `self`,
 and locals take precedence,
-as in CAL.
+as in @cal.
 Any other name refers to an item at the crate root,
 so the generator never needs to know where it is defined.
 
@@ -427,7 +459,7 @@ and Rust keywords such as `match` are not escaped,
 although the parse-back step reports the latter.
 Moreover,
 Rust rejects a local binding that shadows a constant,
-which CAL allows.
+which @cal allows.
 None of this occurs in the test networks,
 and raw identifiers,
 uniqueness checks and renaming would close these gaps.
@@ -468,12 +500,12 @@ That type must hold every value of every integer type in the program,
 which rules out anything narrower than 64 bits,
 and since `u64` cannot represent negative numbers,
 `i64` is used.
-It holds all values of CAL integer types up to 63 bits,
+It holds all values of @cal integer types up to 63 bits,
 so only an unsigned value that needs all 64 bits would be lost.
 
 This has two consequences.
 Values do not wrap at their declared width,
-so a program relying on the overflow of a narrow type behaves differently than under DCG,
+so a program relying on the overflow of a narrow type behaves differently than under @dcg,
 which uses the narrowest fitting C type.
 No test network relies on such an overflow,
 as the reference output of ZigBee confirms.
@@ -489,7 +521,7 @@ lists become vectors pre-filled with default values,
 and multidimensional variables become nested vectors.
 Since indices are cast to `usize`,
 Rust checks every array access at run time,
-where an out-of-bounds access in the C++ code of DCG is undefined behaviour.
+where an out-of-bounds access in the C++ code of @dcg is undefined behaviour.
 
 === Shared Declarations: Constants, Functions and Procedures from Units <SharedDecls>
 
@@ -499,7 +531,7 @@ are emitted once at the crate root in `main.rs`.
 Scalar constants become `const` items.
 Array constants become `static` items instead,
 because a `const` is inlined at every use,
-which duplicated large lookup tables and inflated the binary size considerably in early versions of `crt` when testing with the AddArray network of the ORCC applications.
+which duplicated large lookup tables and inflated the binary size considerably in early versions of `crt` when testing with the AddArray network of the @ORCC applications.
 
 A function becomes a Rust function whose body is its expression,
 and a procedure a function without return value.
@@ -518,13 +550,77 @@ Every actor becomes a struct in its own module,
 with a constructor `new`,
 an `init` method for the initialize action,
 and a `schedule` method that fires the actor up to the firing budget.
-The actor `headerAdd` of ZigBee (@CAL) serves as the running example.
+The actor `headerAdd` of ZigBee (@ZigBee) serves as the running example,
+with its @cal source in @HeaderAddListing, @ActionsListing and @ScheduleListing.
+@ScheduleSkeletonListing shows its `schedule` method with only the state `s_idle` spelled out.
+It summarises how the parts described in the following subsections fit together,
+before they are described one by one.
+
+#figure(
+  ```rust
+  pub fn schedule(&mut self) -> usize {
+      let mut __avail_port_pl_bits = self.port_pl_bits.len();
+      let mut __room_port_data = self.port_data.room();
+      let mut __room_port_len = self.port_len.room();
+      let mut __fired = 0usize;
+      '__sched: while __fired < FIRE_BUDGET {
+          match self.state {
+              headerAddState::St_s_header => { ... }
+              headerAddState::St_s_idle => {
+                  if __avail_port_pl_bits >= 1 {
+                      if __room_port_len >= 1 {
+                          let __take_port_pl_bits = 1;
+                          let __take_port_len = 1;
+                          let mut bits_in = self.port_pl_bits.recv();
+                          self.octet_index = 0;
+                          self.octet_count = bits_in
+                              + self.HEADER_LEN + 1;
+                          self.port_len.push_back(self.octet_count);
+                          self.state = headerAddState::St_s_header;
+                          __avail_port_pl_bits -= __take_port_pl_bits;
+                          __room_port_len -= __take_port_len;
+                          __fired += 1;
+                          continue '__sched;
+                      }
+                  }
+              }
+              headerAddState::St_s_payload => { ... }
+          }
+          break;
+      }
+      __fired
+  }
+  ```,
+  caption: [The `schedule` method generated for `headerAdd`,
+    with the arms of the states `s_header` and `s_payload` elided.],
+) <ScheduleSkeletonListing>
+
+`schedule` first reads how many tokens each input port holds and how much room each output port has (lines 2-4),
+and from then on tracks both in local counters (@RateAnalysis).
+The loop labelled `'__sched` fires one action per iteration until the firing budget is exhausted (line 6, @FiringLoop).
+Each iteration matches on the current @fsm state (line 7, @ValueFsm)
+and tests the actions this state allows in priority order (@ActionSelection).
+In `s_idle`,
+the only such action is `get_data_len`,
+which needs one token on `pl_bits` (line 10) and room for one token on `len` (line 11).
+If both are available,
+it consumes the token (line 14),
+runs the body of the action (lines 15-17),
+writes its output (line 18)
+and moves to `s_header` (line 19).
+It then updates the counters (lines 20-22)
+and starts the next iteration (line 23).
+If no action of the current state can fire,
+control reaches the `break` in line 29,
+and `schedule` returns the number of firings (line 31).
+The body in lines 15-17 is a direct translation of the @cal source in @ActionsListing,
+while everything around it is generated from the declarations of the action and the actor.
 
 === Actor State: Parameters, Variables and Port Fields
 
 The struct has one field per parameter and state variable,
 including constants declared with `=`,
-one for the FSM state,
+one for the @fsm state,
 and one public field per port,
 of type `InPort<T>` or `OutPort<T>` (@PortInterface),
 which the schedulers access directly.
@@ -533,13 +629,13 @@ binds each state variable to its initial value with a `let` in declaration order
 and then builds the struct.
 Initializers that refer to parameters or earlier variables thereby resolve to the constructor's own bindings.
 Uninitialised variables receive the default value of their type,
-since Rust requires initialisation and CAL leaves the value unspecified.
-`main` passes the parameter values from the XDF network,
+since Rust requires initialisation and @cal leaves the value unspecified.
+`main` passes the parameter values from the @xdf network,
 falling back to the default from the actor declaration and then to the type's default value.
 
 === Expressions
 
-Most CAL operators are spelled the same in Rust;
+Most @cal operators are spelled the same in Rust;
 only `=`,
 `and`,
 `or`,
@@ -552,12 +648,12 @@ only `=`,
 Binary operators are emitted without added parentheses,
 while those of the source are kept,
 so grouping follows the precedence rules of Rust,
-which agree with CAL for the operators used in the test networks.
+which agree with @cal for the operators used in the test networks.
 Indices are cast to `usize`.
 The conditional expression `if c then a else b end` maps onto Rust's `if` expression,
 and list literals become `vec!` invocations.
 A list comprehension becomes a block filling a vector in nested `for` loops over `a..=b`,
-since the CAL range `a .. b` includes its upper bound.
+since the @cal range `a .. b` includes its upper bound.
 
 === Statements and Control Flow
 
@@ -585,9 +681,9 @@ declares the local variables,
 and runs the statements.
 Only then are the output expressions evaluated and written,
 so they see the final values,
-as CAL requires.
+as @cal requires.
 Finally,
-the block updates the FSM state and the counters of @RateAnalysis.
+the block updates the @fsm state and the counters of @RateAnalysis.
 Multiple guard expressions are joined with `&&`,
 and where the guard is evaluated is the subject of @Peeking.
 @ValueFsmListing shows the result for two actions of `headerAdd`.
@@ -598,7 +694,7 @@ An action needs enough tokens on its inputs and,
 because channels are bounded,
 enough room on its outputs.
 Input rates follow from the input patterns and are constant,
-as DCG requires.
+as @dcg requires.
 Output rates are derived from the output expressions,
 unless a repeat count depends on the input tokens or local variables,
 in which case the action only requires room for one token and the output port holds back any surplus (@PortInterface).
@@ -612,7 +708,7 @@ so the counters only underestimate,
 and anything that appears is seen in the next call.
 In the parallel backends,
 this avoids loading indices written by other cores on every firing.
-DCG offers the same optimisation with its option `--opt_sched` @DCG.
+@dcg offers the same optimisation with its option `--opt_sched` @DCG.
 The amounts are bound before the action body runs,
 in case a repeat count refers to a variable the body modifies,
 and counters of outputs with unknown rate are re-read after the firing.
@@ -634,7 +730,7 @@ Only if the guard holds and there is room are the tokens removed,
 and the body runs on the peeked values.
 The choice is made per action,
 so only actions whose guard depends on their input pay for peeking.
-DCG instead fetches the tokens up front for actors it classifies as static and passes them to the action functions @DCG.
+@dcg instead fetches the tokens up front for actors it classifies as static and passes them to the action functions @DCG.
 
 === Action Selection Under Priorities <ActionSelection>
 
@@ -646,13 +742,13 @@ which occur in the generated test networks,
 are ignored with a warning.
 For each set of candidates,
 that is,
-all actions or those of one FSM state,
+all actions or those of one @fsm state,
 the generator orders the actions by repeatedly picking the first remaining one in declaration order that no remaining one outranks.
 This respects all priorities and otherwise keeps the declaration order,
 to which it also falls back with a warning if the priorities are cyclic.
 
 The candidates are emitted in this order.
-Each block first checks whether its action is enabled in the sense of CAL,
+Each block first checks whether its action is enabled in the sense of @cal,
 that is,
 whether its tokens are available and its guard holds,
 and only then whether there is room on its outputs.
@@ -660,7 +756,7 @@ The first action that is enabled and has room fires,
 and the selection starts over at the highest priority (@FiringLoop).
 
 The separate room check is needed for priorities.
-CAL forbids an action to fire while one of higher priority is enabled,
+@cal forbids an action to fire while one of higher priority is enabled,
 and an action lacking room is still enabled.
 In `crt`,
 a candidate that is enabled but blocked therefore sets a flag,
@@ -668,8 +764,8 @@ which every candidate it outranks,
 directly or transitively,
 checks first.
 Candidates it does not outrank may still fire,
-since CAL leaves that choice open.
-DCG is more conservative and stops at the first enabled action that lacks room.
+since @cal leaves that choice open.
+@dcg is more conservative and stops at the first enabled action that lacks room.
 Compared to @SelectionTree,
 the room check thus moves behind the guard,
 and a blocked candidate only passes the turn to candidates it does not outrank.
@@ -677,7 +773,7 @@ and a blocked candidate only passes the turn to candidates it does not outrank.
 === FSM Schedules as a State Field <ValueFsm>
 
 By default,
-the FSM becomes an enum with one `St_` variant per state,
+the @fsm becomes an enum with one `St_` variant per state,
 stored in a field of the actor.
 `schedule` matches on it,
 and each arm holds the candidates of its state in priority order,
@@ -723,15 +819,36 @@ even one that no transition leaves.
     and blocks it while it lacks room.],
 ) <ValueFsmListing>
 
+In @ValueFsmListing,
+`send_header` is tested first,
+because it outranks `send_length`.
+Its guard is checked in line 3,
+and since it refers to no input token,
+no peeking is needed (@Peeking).
+If the guard holds and `data` has room (line 4),
+the action declares its local variable (line 6),
+runs its body (lines 7-8),
+writes the header octet (line 9)
+and remains in `s_header` (line 10).
+If the guard holds but `data` is full,
+`send_header` is enabled but blocked,
+and sets `__held_0` in line 15.
+`send_length` checks this flag first (line 18),
+so it cannot overtake the header,
+as @ActionSelection requires.
+Once all five header octets are sent,
+the guard of `send_header` fails,
+and `send_length` fires and moves on to `s_payload` (line 24).
+
 This translation is simple and fast,
-but the FSM exists only at run time:
+but the @fsm exists only at run time:
 nothing but the generator ensures that an action is only fired in a state that allows it.
 
 === Typestate FSMs: Lifting the State into the Type System <Typestate>
 
-DCG,
+@dcg,
 like the state field translation of @ValueFsm,
-represents the FSM state as a run-time value.
+represents the @fsm state as a run-time value.
 With `--typestate`,
 `crt` instead moves the state into the type of the actor,
 which is one of the main differences between the two generators.
@@ -753,14 +870,19 @@ the counters of @RateAnalysis live in a small per-actor struct that `schedule` f
 so the firing conditions are identical to @ValueFsm.
 
 The first design made the actor struct itself generic over the state,
-held in a `PhantomData<S>` field (@TypestateMoveListing).
-`step` took the actor by value and,
-if an action fired,
-moved all its fields into the struct for the target state.
-The wrapper was an enum with one variant per state,
+held in a `PhantomData<S>` field (@TypestateMoveListing, line 4).
+`step` took the actor by value (line 8),
+so the actor could no longer be used in the old state once it was called.
+The body of `get_data_len` in lines 11-20 is the same as in @ScheduleSkeletonListing,
+except that the counters are reached through `__c`.
+If the action fired,
+`into_state` moved all fields into the struct for the target state (line 22),
+and otherwise `step` returned the actor unchanged (line 27).
+The wrapper was the enum in lines 30-35,
+with one variant per state,
 whose method `fire` took the actor out,
 called `step` and stored the result,
-using the placeholder variant `__Moving` in between.
+using the placeholder variant `__Moving` (line 34) in between.
 
 #figure(
   ```rust
@@ -825,8 +947,10 @@ and made the translation about 11% slower.
 The final design therefore separates the data of the actor from its state (@TypestateListing).
 The data lives in a plain struct,
 and the type generic over the state is only a _view_ of it,
-consisting of a mutable reference to the data and the `PhantomData<S>` field.
-`step` takes the view by value and returns a view of the target state built from the same reference.
+consisting of a mutable reference to the data (line 3) and the `PhantomData<S>` field (line 4).
+`step` still takes the view by value (line 8),
+but now returns a view of the target state built from the same reference (line 22).
+The action body is unchanged apart from reaching the fields through `self.d` (lines 15-18).
 The wrapper stores the data together with a plain enum tag,
 creates the view for the current tag in `fire`,
 and stores the tag of the returned view.
@@ -882,7 +1006,7 @@ while the state is held by the wrapper and changes only through the view that `s
 No statement can therefore read or overwrite the state in the middle of a firing,
 which the state field translation permits,
 since every action there has mutable access to the whole actor.
-What the compiler cannot check is that the generator placed each action in the states the CAL schedule allows:
+What the compiler cannot check is that the generator placed each action in the states the @cal schedule allows:
 an action emitted into the wrong `step` would still compile.
 The encoding thus protects the structure of the generated code,
 for example against a later optimisation in the generator that rearranges actions,
@@ -892,7 +1016,7 @@ The remaining run-time cost of the typestate translation is measured in @Evaluat
 === The Initialize Action
 
 The initialize action becomes the method `init`,
-emitted without FSM transition and counters.
+emitted without @fsm transition and counters.
 `main` calls it once per instance before scheduling starts,
 when all channels are empty,
 so its output always fits.
@@ -934,10 +1058,10 @@ where every superstep then advances each actor by at most one firing.
 
 For every `@native` function or procedure,
 `crt` declares the C symbol in an `unsafe extern "C"` block under a prefixed name,
-and emits a safe wrapper with the CAL name that converts between the Rust types of @TypeTable and C types using `as` casts.
+and emits a safe wrapper with the @cal name that converts between the Rust types of @TypeTable and C types using `as` casts.
 The C type follows the declared width and signedness,
 so `uint(size=8)` becomes an unsigned char and an unsized integer an int,
-as in DCG.
+as in @dcg.
 Booleans are passed as int,
 floating point values as float,
 or as double if declared as `double` or wider than 32 bits.
@@ -957,11 +1081,14 @@ and emits a build script that compiles them with the `cc` crate (@BuildScriptLis
 bundles the objects into a static library,
 and tells Cargo to link it into the program,
 so `cargo build` compiles and links the native code without further configuration.
-The `native` directory is on the include path,
-and changes to it trigger a rebuild.
+For ZigBee,
+the build script compiles the single file `linux.c` (line 5),
+which implements the file access of `source` and `sink`.
+The `native` directory is on the include path (line 3),
+and changes to it trigger a rebuild (line 7).
 Because `cc` respects the target that Cargo builds for,
 cross-compiling the project cross-compiles the C code as well.
-DCG,
+@dcg,
 in contrast,
 leaves adding the native sources to its CMake file to the user @DCG.
 
@@ -984,8 +1111,8 @@ They could then take and return any type of @TypeTable,
 including lists and strings,
 and the generated program would contain no `unsafe` code at all.
 This was left out,
-because the native code of the test networks and of the ORCC applications is written in C,
-and using it unchanged keeps the comparison with DCG on identical code.
+because the native code of the test networks and of the @ORCC applications is written in C,
+and using it unchanged keeps the comparison with @dcg on identical code.
 The boundary to C is not free either:
 the C code is compiled separately,
 so the Rust compiler cannot inline calls across it.
@@ -993,12 +1120,12 @@ How much this costs is left to future work (@FutureWork).
 
 === The ORCC Compatibility Layer <OrccCompat>
 
-Native code written for ORCC,
+Native code written for @ORCC,
 such as the file access of ZigBee,
 reads its settings,
 among them input and output file names,
 through a global pointer `opt` to a struct declared in `options.h`.
-Like DCG,
+Like @dcg,
 `crt` provides this with `--orcc`.
 It writes `options.h` into the `native` directory,
 where the generated build script of @NativeFunctions puts it on the include path,
@@ -1008,7 +1135,7 @@ and exports `opt` as an unmangled `static mut`.
 At startup,
 `main` parses the options `-i` and `-w`,
 the only ones the test networks need,
-fills a heap-allocated options struct with them and the ORCC defaults,
+fills a heap-allocated options struct with them and the @ORCC defaults,
 and stores its address in `opt`,
 deliberately leaking it for the lifetime of the program.
 This single `unsafe` write happens before any actor runs or any thread starts,
@@ -1016,7 +1143,128 @@ so nothing can race with it.
 
 == Channels and Ports <ChannelsAndPorts>
 
-The channels went through three designs.
+Every connection of the network becomes a bounded @fifo channel that holds up to `CAP` tokens,
+and actors reach channels only through ports.
+This section first describes the concepts shared by all backends:
+the port interface that the actor code is written against (@PortInterface)
+and the ring buffer behind most channels (@RingBuffers).
+It then turns to the earlier channel designs that led to this structure,
+and to the channel implementations of the individual backends.
+
+=== The Port Interface Shared by All Backends <PortInterface>
+
+Actor code only uses two port types,
+whose methods are the same in every backend.
+An `InPort` offers `len` for the number of available tokens,
+`peek` to read a token at an offset without removing it,
+and `recv` and `pop_front` to remove tokens.
+An `OutPort` offers `room` for the free space and `push_back` to write a token.
+Both have a `commit` method that the parallel backends call after `schedule` (@BatchedCommit).
+Since the generated actor code depends only on this interface,
+it is identical for all backends;
+only `chan.rs` and the scheduler differ.
+
+`push_back` never fails.
+If the channel is full,
+the token goes into a local overflow queue of the output port,
+which is drained into the channel whenever there is room,
+and the port reports no room while the queue is not empty.
+The overflow queue is needed for actions whose output rate is unknown (@RateAnalysis) and for initialize actions,
+which only check for room for a single token.
+An output port that is not connected is represented by an empty variant that discards all tokens and always has room.
+
+=== Ring Buffers <RingBuffers>
+
+All channels except those of the `tokio` backend are ring buffers:
+an array of slots with a read and a write position,
+both of which wrap around to the start of the array when they reach its end.
+The slots from the read position up to the write position hold the queued tokens,
+and the others are free.
+Since equal positions mean an empty ring,
+one slot always stays free,
+and a ring for `CAP` tokens has `CAP + 1` slots.
+
+When a ring is shared between threads,
+each side also decides when the other side learns about its progress.
+Every side therefore has two positions:
+its _head_,
+where it reads or writes next,
+and its _index_,
+the position it has last published to the other side.
+The consumer only reads tokens up to the published write index,
+and the producer only reuses slots up to the published read index.
+Publishing happens in the `commit` method of the ports,
+which the parallel backends call after every call of `schedule` (@BatchedCommit).
+@RingFigure shows the four positions on the channel `chip` of ZigBee,
+from `chipMapper` to `qpskMod`.
+While both actors are in the middle of a call (a),
+`qpskMod` has read two tokens whose slots `chipMapper` cannot reuse yet,
+and `chipMapper` has written two tokens that `qpskMod` cannot see yet.
+After both have committed (b),
+each index has caught up with its head,
+and the two tokens written by `chipMapper` have become visible.
+
+#let ring-colors = (
+  read: luma(205),
+  visible: rgb("#a6cee3"),
+  written: rgb("#fdbf6f"),
+  free: white,
+)
+
+#let ring-row(kinds, marks) = {
+  let w = 10mm
+  let h = 6mm
+  block(width: w * kinds.len(), height: h + 13mm, {
+    for (i, k) in kinds.enumerate() {
+      place(dx: w * i, box(width: w, height: h, fill: ring-colors.at(k), stroke: 0.6pt))
+    }
+    for (i, names) in marks {
+      place(dx: w * i + w / 2 - 15mm, dy: h + 1mm, box(width: 30mm, align(center, text(
+        size: 0.8em,
+        [↑ \ ] + names.map(raw).join(linebreak()),
+      ))))
+    }
+  })
+}
+
+#figure(
+  kind: image,
+  {
+    let swatch(k) = box(width: 3mm, height: 3mm, fill: ring-colors.at(k), stroke: 0.6pt, baseline: 0.5mm)
+    grid(
+      columns: 2,
+      column-gutter: 3mm,
+      align: (right + top, left),
+      [(a)],
+      ring-row(
+        ("free", "read", "read", "visible", "visible", "visible", "written", "written", "free", "free"),
+        ((1, ("cons.index",)), (3, ("cons.head",)), (6, ("prod.index",)), (8, ("prod.head",))),
+      ),
+      [(b)],
+      ring-row(
+        ("free", "free", "free", "visible", "visible", "visible", "visible", "visible", "free", "free"),
+        ((3, ("cons.index", "cons.head")), (8, ("prod.index", "prod.head"))),
+      ),
+    )
+    set text(size: 0.85em)
+    grid(
+      columns: 2,
+      column-gutter: 6mm,
+      row-gutter: 2mm,
+      align: left,
+      [#swatch("read") read, not yet released], [#swatch("visible") visible to the consumer],
+      [#swatch("written") written, not yet published], [#swatch("free") free],
+    )
+  },
+  caption: [Positions in the ring buffer of the channel `chip` from `chipMapper` to `qpskMod`,
+    (a) while both actors are in the middle of a call of `schedule`
+    and (b) after both have committed their ports.
+    The ring is shortened to ten slots.],
+) <RingFigure>
+
+=== Earlier Channel Designs
+
+The ring buffers are the third design of the channels.
 The first used the unbounded channels of `std::sync::mpsc` from the standard library.
 They offer no way to query the number of queued tokens,
 so a separate shared counter had to track it,
@@ -1046,28 +1294,6 @@ For the comparisons below,
 the earlier channels were placed behind the current port interface,
 so only the channel implementation differs.
 
-=== The Port Interface Shared by All Backends <PortInterface>
-
-Actor code only uses two port types,
-whose methods are the same in every backend.
-An `InPort` offers `len` for the number of available tokens,
-`peek` to read a token at an offset without removing it,
-and `recv` and `pop_front` to remove tokens.
-An `OutPort` offers `room` for the free space and `push_back` to write a token.
-Both have a `commit` method that the parallel backends call after `schedule` (@BatchedCommit).
-Since the generated actor code depends only on this interface,
-it is identical for all backends;
-only `chan.rs` and the scheduler differ.
-
-`push_back` never fails.
-If the channel is full,
-the token goes into a local overflow queue of the output port,
-which is drained into the channel whenever there is room,
-and the port reports no room while the queue is not empty.
-The overflow queue is needed for actions whose output rate is unknown (@RateAnalysis) and for initialize actions,
-which only check for room for a single token.
-An output port that is not connected is represented by an empty variant that discards all tokens and always has room.
-
 === Single-Threaded Channels: Ring of Cells
 
 The `single` backend runs all actors on one thread,
@@ -1076,9 +1302,10 @@ The first version wrapped a `VecDeque` in a `RefCell`,
 shared through an `Rc`.
 Every access then checks the borrow flag of the `RefCell` at run time,
 and the queue may reallocate as it grows.
-The current version is a ring buffer of fixed size,
-with `CAP + 1` slots to tell a full ring from an empty one.
-Read and write index are stored in `Cell`s,
+The current version is a ring buffer as described in @RingBuffers.
+Since nothing has to be published to another thread,
+it has only one read and one write position,
+which are stored in `Cell`s,
 as are the slots,
 which allow mutation through a shared reference without any run-time check.
 Tokens of a `Copy` type are read with `Cell::get`,
@@ -1090,25 +1317,32 @@ This made `single` about 1.9 times faster.
 
 The `threads` and `rayon` backends share their channels between threads.
 Every channel has exactly one producer and one consumer (@StructuralRestrictions),
-so a single-producer single-consumer ring buffer suffices (@SpscListing).
-Each side owns a `head`,
-its private position,
-and an `index`,
-the position it has published to the other side.
-The producer writes a token into the slot at its head and advances the head with relaxed stores only.
-A store with release ordering publishes the index,
-and the consumer reads it with acquire ordering,
-which guarantees that it sees the tokens written before.
-The producer also caches the last read index it has seen,
-so it only reads the consumer's index when the ring looks full.
-Both sides are aligned to 128 bytes to keep them on separate cache lines,
+so the shared ring buffer of @RingBuffers needs no locks.
+@SpscListing shows its producer side.
+Each side of the ring is a `Side` struct with its index,
+its head and a cache (lines 2-6).
+`try_push` writes a token into the slot at the producer's head (line 19) and advances the head (line 20),
+both with relaxed stores only.
+Before that,
+it checks whether the next slot is still occupied (lines 11-18).
+For this check it uses `cache`,
+the last read index the producer has seen,
+and only loads the consumer's index when the ring looks full according to the cache (line 13).
+Most pushes thus never touch the consumer's side.
+`publish_write` makes the written tokens visible by storing the head into the index with release ordering (line 27).
+The consumer loads this index with acquire ordering,
+which guarantees that it also sees the tokens written before.
+The consumer side,
+with `pop` and `publish_read`,
+mirrors the producer side and is not shown.
+Both sides are aligned to 128 bytes (line 1) to keep them on separate cache lines,
 since otherwise every update by one side would invalidate the cache line the other side is working on.
-A `peek` reads the slot at the given offset from the read position,
+A `peek` reads the slot at the given offset from the consumer's head,
 without any intermediate buffer.
 Replacing the `crossbeam` channels with these rings made `balanced` about 3.9 times faster,
 averaged over the two backends that use them.
 
-The channels of DCG follow the same scheme,
+The channels of @dcg follow the same scheme,
 but in the version this work started from,
 the read and write index were `volatile`,
 and a `full` flag was written by both producer and consumer.
@@ -1116,7 +1350,7 @@ and a `full` flag was written by both producer and consumer.
 so these accesses were data races,
 which are undefined behaviour in C and C++,
 and in multithreaded runs the generated programs dropped tokens.
-The fork of DCG used in @Evaluation replaces them with atomic indices with release and acquire ordering,
+The fork of @dcg used in @Evaluation replaces them with atomic indices with release and acquire ordering,
 as in `crt`.
 In Rust,
 the original structure does not compile:
@@ -1125,7 +1359,7 @@ and the only kinds safe Rust accepts across threads are atomics and locks,
 each with an explicit ordering.
 Atomics alone do not make a flag written by both sides correct,
 but such a mistake remains an ordinary logic error with defined behaviour,
-whereas the data race that caused DCG to drop tokens is ruled out at compile time (@DataRaceFreedom).
+whereas the data race that caused @dcg to drop tokens is ruled out at compile time (@DataRaceFreedom).
 
 #figure(
   ```rust
@@ -1163,6 +1397,7 @@ whereas the data race that caused DCG to drop tokens is ruled out at compile tim
   caption: [Producer side of the SPSC ring buffer.],
 ) <SpscListing>
 
+
 === The Slot Abstraction: Atomics and the Locking Fallback
 
 The slots of a ring shared between threads must be writable through a shared reference.
@@ -1170,9 +1405,13 @@ The usual way to achieve this is an `UnsafeCell`,
 whose use requires `unsafe` code and relies on the index protocol to rule out concurrent access to the same slot.
 `crt` instead stores tokens through the `Slot` trait (@SlotListing),
 which maps every token type to a thread-safe cell.
+The associated type `Cell` must be `Send` and `Sync` (line 2),
+so that a ring of such cells can be shared between threads,
+and `put` and `get` access a cell through a shared reference (lines 4-5).
 Integers and booleans are stored in the atomic type of the same size,
+such as `AtomicI64` for `i64` (line 9),
 and floating point values in an `AtomicU64` holding their bit pattern.
-Slots are accessed with relaxed ordering,
+Slots are accessed with relaxed ordering (lines 14 and 17),
 which compiles to plain loads and stores on x86-64 and AArch64,
 while the acquire and release operations on the indices provide the necessary ordering.
 Types without an atomic counterpart,
@@ -1210,10 +1449,10 @@ the `Mutex` fallback would make `balanced` about 2.2 times slower than the atomi
 
 === Batched Transfers and Deferred Commit <BatchedCommit>
 
-The first version of the SPSC rings published the index after every token,
+The first version of the @spsc rings published the index after every token,
 with a release store on every push and pop.
 On the Ryzen machine this was barely noticeable,
-but on the Raspberry Pi the generated programs were far slower than those of DCG.
+but on the Raspberry Pi the generated programs were far slower than those of @dcg.
 The reason is the memory model of the two architectures.
 x86-64 already orders stores with respect to each other,
 so a release store compiles to an ordinary store.
@@ -1223,7 +1462,8 @@ which the core has to pay for on every token.
 In addition,
 every published index transfers the cache line holding it to the other core.
 
-The current version therefore separates moving tokens from publishing them.
+The current version therefore separates moving tokens from publishing them,
+as described in @RingBuffers.
 `push_back` and `recv` only advance the private heads,
 and the `threads` and `rayon` backends call `commit` on all ports of an actor after `schedule` returns,
 which publishes both indices once.
@@ -1244,7 +1484,7 @@ it made `balanced` about 2.3 times faster,
 2.6 times for `threads` and 2.0 times for `rayon`.
 There,
 `threads` needs 10.3 s with a release store per token and 4.0 s with deferred commits,
-which turns a large deficit against the 6.0 s of DCG (@Baseline) into a clear lead.
+which turns a large deficit against the 6.0 s of @dcg (@Baseline) into a clear lead.
 The `single` backend needs no commit,
 since its channels are not shared between threads.
 
@@ -1258,7 +1498,7 @@ The `crossbeam`-based ports supported it,
 but the current output port writes to at most one channel,
 and none of the test networks needs it.
 The second is an input port fed by several connections.
-It breaks the single-producer assumption of the SPSC rings,
+It breaks the single-producer assumption of the @spsc rings,
 so the `threads` and `rayon` backends reject it,
 while `single` and `tokio`,
 whose channels allow several producers,
@@ -1274,7 +1514,7 @@ for `tokio`,
 in their channels.
 The scheduler is generated at the end of `main`,
 after the channels and instances have been created and the initialize actions have run.
-The listings in this section show the generated scheduler for ZigBee,
+The listings in this section show the generated scheduler for ZigBee (@ZigBeeNetwork),
 whose six instances are named after their position in the network,
 such as `inst_source_inst` and `inst_tx_inst_headerAdd_inst`.
 
@@ -1287,10 +1527,10 @@ its communication overhead is very low,
 and it was kept deliberately for its efficiency.
 Dataflow networks are also used in embedded systems,
 where power consumption matters as much as speed,
-and there the CPU time spent on a given amount of work is the relevant measure.
+and there the @cpu time spent on a given amount of work is the relevant measure.
 On `balanced`,
 the parallel backends finish sooner,
-but `threads` spends about 3.2 times as much CPU time as `single`,
+but `threads` spends about 3.2 times as much @cpu time as `single`,
 `rayon` about 5.4 times and `tokio` about 7.2 times,
 spent on synchronisation and,
 in `threads` and `rayon`,
@@ -1319,23 +1559,27 @@ and the backend serves as the baseline against which the parallel backends are c
 
 === Multi-Threaded Round Robin <ThreadsBackend>
 
-The `threads` backend competes directly with DCG.
-It mirrors the architecture of DCG without a mapping,
+The `threads` backend competes directly with @dcg.
+It mirrors the architecture of @dcg without a mapping,
 so that comparing the two shows how similar Rust and C++ code perform.
 A fixed number of operating system threads compete for all actors (@ThreadsListing).
 Every instance is moved into a `Mutex`,
-and each worker loops over all instances in the same order.
-It skips an instance that another worker currently holds,
-and otherwise runs `schedule` and commits the ports while it holds the lock.
-If a whole round fires nothing,
-the worker yields its time slice.
-DCG has no such step:
+and each worker,
+spawned in lines 2-3,
+loops over all instances in the same order.
+`try_lock` skips an instance that another worker currently holds (lines 6 and 12-13).
+Otherwise,
+the worker runs `schedule` and commits the ports while it holds the lock (lines 7-9),
+for the sink of ZigBee its two input ports `done` and `hsp`.
+`__idle` remains true only if no instance fired in the whole round (lines 10 and 17),
+in which case the worker yields its time slice (lines 19-21).
+@dcg has no such step:
 its workers loop over the actors without pause.
 Yielding matters most where few actors have work,
 as in ZigBee,
 whose six actors in a chain leave most workers idle.
 There,
-it reduces the CPU time of `threads` by about a quarter compared with the same backend without yielding,
+it reduces the @cpu time of `threads` by about a quarter compared with the same backend without yielding,
 and the wall time by a similar amount,
 since idle workers leave the cores to the busy ones.
 On `balanced`,
@@ -1387,9 +1631,9 @@ and its scoped tasks let the borrow checker prove that parallel firings never sh
 so the `rayon` backend explores whether this comes at an acceptable cost.
 
 The `rayon` backend runs the network in supersteps (@RayonListing).
-Each superstep opens a `rayon::scope`,
-spawns one task per instance that runs `schedule` and commits the ports,
-and waits for all of them,
+Each superstep opens a `rayon::scope` (line 2),
+spawns one task per instance that runs `schedule` and commits the ports (lines 3-7 and 8-11),
+and waits for all of them at the end of the scope (line 12),
 which acts as a barrier between supersteps.
 @SuperstepDiagram shows the resulting cycle.
 
@@ -1476,20 +1720,28 @@ Since the channel bounds the number of chunks rather than tokens,
 a shared counter per channel tracks the tokens in flight,
 from which the output port computes its room.
 
-@TokioListing shows the task of the QPSK modulator.
+@TokioListing shows the task of `qpskMod`,
+the @qpsk modulator of ZigBee.
 It first runs `schedule` until nothing fires,
-flushing its output after each call.
+flushing its output after each call (lines 7-13).
 Before waiting for input,
 it checks whether its output has room for a whole firing,
-32 tokens in this case,
-and yields to the runtime and retries if not,
+32 tokens in this case (line 17),
+and yields to the runtime and retries if not (lines 18-19),
 so a full output is polled rather than awaited.
-Otherwise,
-it suspends in `tokio::select!` until a chunk arrives on any of its inputs.
+Once there is room,
+it calls `schedule` once more (lines 21-25),
+since tokens already buffered at its input may only have been held back by the full output.
+If that fires nothing either,
+it suspends in `tokio::select!` until a chunk arrives on any of its inputs (lines 26-33),
+here only on `chip`,
+and appends the chunk to the buffer of the input port (line 29).
 An idle actor therefore costs nothing until new tokens arrive,
 unlike in the other backends.
-When all inputs of an actor are closed and it can no longer fire,
-its task ends,
+When an input channel is closed,
+the task notes this (line 30),
+and once all inputs are closed and the actor can no longer fire,
+its task ends (lines 14-16),
 which drops its output channels and closes the inputs of its successors.
 
 The release profile's `panic = "abort"` (@ProjectLayout) particularly benefits this backend.
@@ -1550,7 +1802,7 @@ while `balanced` and the other backends showed no measurable difference.
 === Comparison of the Scheduling Models
 
 @BackendTable summarises the four backends.
-The `threads` backend reproduces the scheduling of DCG,
+The `threads` backend reproduces the scheduling of @dcg,
 `rayon` replaces the locks with a barrier,
 and `tokio` replaces polling with waiting.
 Which of these trade-offs pays off depends on the shape of the network and the number of cores,
@@ -1584,7 +1836,7 @@ which @Evaluation measures.
 The generated code contains `unsafe` in exactly two places:
 the native interface of @NativeFunctions,
 with one `unsafe extern "C"` block and one `unsafe` call per wrapper,
-and the global options pointer of the ORCC compatibility layer (@OrccCompat).
+and the global options pointer of the @ORCC compatibility layer (@OrccCompat).
 Actors,
 channels and schedulers are entirely safe code,
 in all four backends and with or without typestate encoding.
@@ -1615,7 +1867,7 @@ The native code of ZigBee,
 for example,
 keeps its file handles in global variables,
 and whether it may be called from several threads is up to its authors.
-The single write to the options pointer of the ORCC layer happens before any thread is started,
+The single write to the options pointer of the @ORCC layer happens before any thread is started,
 so it cannot race with the reads of the native code.
 As discussed in @Rust,
 data-race freedom does not imply determinism:
@@ -1634,7 +1886,7 @@ a network can still deadlock artificially when a cycle of full channels prevents
 which Rust does not prevent (@Rust).
 None of the test networks contains a cycle.
 
-CAL itself does not define when a network ends,
+@cal itself does not define when a network ends,
 so `crt` had to choose a mechanism.
 Lingua Franca distinguishes four ways in which a program can terminate @LFTermination,
 and all four were considered as candidates:
@@ -1670,7 +1922,7 @@ and all four were considered as candidates:
   such as those of the build checks.
 
 The current version relies on stop requests in the form of native `exit` calls,
-which is also how the programs generated by DCG end,
+which is also how the programs generated by @dcg end,
 so both generators terminate the test networks the same way.
 If native functions were written in Rust (@NativeFunctions),
 a graceful stop request would become possible:

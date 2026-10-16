@@ -306,7 +306,10 @@
   #grid(
     columns: (1fr, 1fr),
     column-gutter: 0.4em,
-    ..(("ryzen", "a"), ("rpi", "b")).map(((machine, letter)) => [
+    ..(
+      ("ryzen", "a", [AMD Ryzen 7 5700G]),
+      ("rpi", "b", [Raspberry Pi 4]),
+    ).map(((machine, letter, name)) => [
       #scaling-plot(
         run(experiment, machine),
         network: network,
@@ -319,11 +322,11 @@
         yscale: yscale,
         legend: none,
       )
-      #v(-0.3em)
-      #align(center, text(size: 0.9em)[(#letter)])
+      #v(0.2em)
+      #align(center, text(size: 0.9em, style: "italic", fill: luma(50))[(#letter) #name])
     ]),
   )
-  #v(-0.4em)
+  #v(-0.2em)
   #align(
     center,
     plot-key(
