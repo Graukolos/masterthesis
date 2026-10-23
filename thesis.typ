@@ -142,7 +142,7 @@
   syntaxes: "assets/cal.sublime-syntax",
 )
 #show raw: set text(
-  font: ("JetBrainsMono NF", "JetBrains Mono"),
+  font: ("JetBrainsMono NF"),
   features: (calt: 0),
 )
 #show raw.where(block: true): it => align(left, block(
