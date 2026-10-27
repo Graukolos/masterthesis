@@ -269,6 +269,99 @@ A sink ends the run only on receiving exactly its millionth token,
 so every run that finished delivered a million tokens to at least one sink,
 and a configuration that lost tokens on the way would have hit the timeout instead.
 
+=== Representativeness of the Generated Networks <Representativeness>
+
+The generated networks are random topologies,
+and whether results obtained on them carry over to networks written for a purpose is not self-evident.
+To check this,
+the configurations of @Baseline were additionally measured on networks of two real origins.
+The first are the digital filters of the @ORCC applications repository @OrcApps:
+a @fir,
+an @iir and a @lms filter,
+`fir`,
+`iir` and `lms`,
+each as a single actor between its sources and a sink,
+and the @lms filter also in its low-level form `lms_lowlevel` of 49 actors,
+which contains feedback loops.
+The second are four @fft networks that were written in MiniC and translated into dataflow networks with the Averest framework @Averest.
+`fft_8` and `fft_16` transform 8 and 16 points,
+`fft` and `fft_leveled` 64,
+the latter with 885 additional copy actors.
+At 74 to 2039 actors,
+they are as large as the generated networks or larger,
+and like those,
+they are acyclic and perform no file access.
+Finally,
+`dynroute`,
+an adaptive equaliser of eight actors that routes each burst of samples through one of two filter paths,
+contains a feedback loop as well.
+
+@RepresentativenessTable gives the time of each configuration relative to `threads` on the Ryzen machine,
+next to the generated networks and `zigbee` from @BaselineRyzen.
+These measurements were taken later with rustc 1.99.0.
+Measured again with that version,
+the ratios of the generated networks moved by at most 8%.
+
+#figure(
+  table(
+    columns: 6,
+    stroke: none,
+    align: (left, right, right, right, right, right),
+    column-gutter: 0.6em,
+    table.hline(stroke: 0.6pt),
+    table.header(
+      [Network], [Actors], [`single`], [`rayon`], [`tokio`], [DCG],
+    ),
+    table.hline(stroke: 0.4pt),
+    `balanced`, [100], [4.80], [1.84], [2.16], [1.22],
+    `wide`, [154], [4.74], [1.66], [1.47], [1.14],
+    `pipeline`, [100], [5.68], [2.28], [2.13], [1.43],
+    table.hline(stroke: 0.4pt),
+    `fft_8`, [74], [3.26], [1.62], [2.20], [1.39],
+    `fft_16`, [194], [3.54], [1.33], [1.16], [0.98],
+    `fft`, [1154], [3.57], [2.07], [1.57], [0.89],
+    `fft_leveled`, [2039], [3.89], [1.57], [2.05], [1.23],
+    table.hline(stroke: 0.4pt),
+    `fir`, [3], [0.38], [0.90], [0.87], [0.91],
+    `iir`, [3], [0.40], [0.92], [1.13], [0.92],
+    `lms`, [4], [0.38], [0.81], [0.59], [0.81],
+    `zigbee`, [7], [0.39], [0.90], [0.57], [0.82],
+    table.hline(stroke: 0.4pt),
+    `lms_lowlevel`, [49], [0.06], [8.51], [0.57], [1.05],
+    `dynroute`, [8], [0.08], [17.58], [1.24], [1.50],
+    table.hline(stroke: 0.6pt),
+  ),
+  caption: [Wall time relative to the `threads` backend on the Ryzen machine,
+    at the default FIFO capacity and firing budget on all sixteen CPUs.
+    Values above 1 are slower than `threads`.],
+) <RepresentativenessTable>
+
+On the @fft networks,
+the configurations rank as they do on the generated networks.
+`threads` is the fastest backend of `crt` on all four,
+`single` takes 3.3 to 3.9 times as long,
+against 4.7 to 5.7 times on the generated networks,
+and `rayon` and `tokio` lie in between.
+@dcg is slower than `threads` on `fft_8` and `fft_leveled`,
+level with it on `fft_16`,
+and 11% faster on `fft`.
+The generated networks therefore stand in for large acyclic networks that do not wait on file access,
+and the conclusions drawn from them in the following sections extend to that class.
+
+The three monolithic filters behave like `zigbee`.
+Each is a single actor between its sources and a sink that writes every sample to a file,
+and `single` is the fastest configuration on all three,
+2.1 to 2.4 times faster than @dcg,
+against 2.1 times on `zigbee`.
+
+Neither group covers networks with feedback loops,
+and the two cyclic networks show that the results do not extend to them.
+On `lms_lowlevel` and `dynroute`,
+`single` is at least nine times faster than any other configuration,
+and `rayon` is 140 and 210 times slower than `single`.
+The causes were not investigated further,
+and the results of this chapter apply to acyclic networks only.
+
 == Baseline Comparison <Baseline>
 
 @BaselineRyzen and @BaselineRpi give the wall time of every configuration on every network,

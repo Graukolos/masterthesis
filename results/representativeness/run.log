@@ -1,0 +1,287 @@
+== build 16:44:49
+built fft_leveled rayon in 46s
+built fft single in 48s
+built fft rayon in 21s
+built fft_leveled single in 150s
+built fft dcg in 75s
+built fft_leveled dcg in 233s
+built fft_16 single in 8s
+built fft_16 threads in 11s
+built fft_16 rayon in 12s
+built fft_16 dcg in 4s
+built fft_8 single in 9s
+built fft_16 tokio in 18s
+built fft_8 threads in 8s
+built fft_8 rayon in 12s
+built fft_8 tokio in 16s
+built lms_low single in 8s
+built lms_low threads in 8s
+built lms_low rayon in 11s
+built lms_low dcg in 1s
+built dynroute single in 8s
+built lms_low tokio in 16s
+built dynroute threads in 9s
+built dynroute rayon in 10s
+built dynroute dcg in 1s
+built dynroute tokio in 15s
+built fir_mono threads in 9s
+built fir_mono rayon in 11s
+built fir_mono dcg in 0s
+built fir_mono tokio in 15s
+built fir_mono_sf single in 7s
+built fir_mono_sf threads in 8s
+built fir_mono_sf rayon in 11s
+built fir_mono_sf dcg in 1s
+built iir_mono single in 7s
+built fir_mono_sf tokio in 15s
+built iir_mono threads in 9s
+built iir_mono rayon in 11s
+built iir_mono dcg in 1s
+built iir_mono_sf single in 8s
+built iir_mono tokio in 15s
+built iir_mono_sf threads in 9s
+built iir_mono_sf rayon in 12s
+built iir_mono_sf dcg in 0s
+built lms_mono single in 8s
+built iir_mono_sf tokio in 15s
+built lms_mono threads in 8s
+built lms_mono rayon in 11s
+built lms_mono dcg in 0s
+built lms_mono tokio in 14s
+built fft threads in 412s
+built fft tokio in 586s
+built fft_leveled threads in 934s
+built fft_leveled tokio in 1515s
+== measure 17:10:04
+check fft_leveled single rc=0
+check fft_leveled threads rc=0
+check fft_leveled rayon rc=0
+check fft_leveled tokio rc=0
+check fft_leveled dcg rc=0
+result fft_leveled single=1226.9ms threads=315.1ms rayon=495.4ms tokio=645.0ms dcg=387.3ms
+check fft single rc=0
+check fft threads rc=0
+check fft rayon rc=0
+check fft tokio rc=0
+check fft dcg rc=0
+result fft single=791.8ms threads=221.9ms rayon=459.4ms tokio=348.7ms dcg=197.1ms
+check fft_16 single rc=0
+check fft_16 threads rc=0
+check fft_16 rayon rc=0
+check fft_16 tokio rc=0
+check fft_16 dcg rc=0
+result fft_16 single=132.0ms threads=37.2ms rayon=49.4ms tokio=43.2ms dcg=36.3ms
+check fft_8 single rc=0
+check fft_8 threads rc=0
+check fft_8 rayon rc=0
+check fft_8 tokio rc=0
+check fft_8 dcg rc=0
+result fft_8 single=46.2ms threads=14.2ms rayon=23.0ms tokio=31.2ms dcg=19.6ms
+check lms_low single rc=0
+check lms_low threads rc=0
+check lms_low rayon rc=0
+check lms_low tokio rc=0
+check lms_low dcg rc=0
+result lms_low single=779.6ms threads=12726.0ms rayon=108271.4ms tokio=7287.8ms dcg=13413.8ms
+check dynroute single rc=0
+check dynroute threads rc=0
+check dynroute rayon rc=0
+check dynroute tokio rc=0
+check dynroute dcg rc=0
+result dynroute single=43.6ms threads=516.0ms rayon=9072.1ms tokio=639.7ms dcg=771.6ms
+check fir_mono single rc=0 ref=match
+check fir_mono threads rc=0 ref=match
+check fir_mono rayon rc=0 ref=match
+check fir_mono tokio rc=0 ref=match
+check fir_mono dcg rc=0 ref=match
+result fir_mono single=43.7ms threads=114.8ms rayon=103.4ms tokio=100.3ms dcg=105.0ms
+check fir_mono_sf single rc=0 ref=match
+check fir_mono_sf threads rc=0 ref=match
+check fir_mono_sf rayon rc=0 ref=match
+check fir_mono_sf tokio rc=0 ref=match
+check fir_mono_sf dcg rc=0 ref=match
+result fir_mono_sf single=145.0ms threads=326.8ms rayon=211.9ms tokio=285.1ms dcg=273.6ms
+check iir_mono single rc=0 ref=match
+check iir_mono threads rc=0 ref=match
+check iir_mono rayon rc=0 ref=match
+check iir_mono tokio rc=0 ref=match
+check iir_mono dcg rc=0 ref=match
+result iir_mono single=45.3ms threads=112.5ms rayon=103.6ms tokio=126.9ms dcg=102.9ms
+check iir_mono_sf single rc=0 ref=match
+check iir_mono_sf threads rc=0 ref=match
+check iir_mono_sf rayon rc=0 ref=match
+check iir_mono_sf tokio rc=0 ref=match
+check iir_mono_sf dcg rc=0 ref=match
+result iir_mono_sf single=143.7ms threads=321.3ms rayon=208.0ms tokio=290.1ms dcg=266.4ms
+check lms_mono single rc=0 ref=match
+check lms_mono threads rc=0 ref=match
+check lms_mono rayon rc=0 ref=match
+check lms_mono tokio rc=0 ref=match
+check lms_mono dcg rc=0 ref=match
+result lms_mono single=59.3ms threads=156.3ms rayon=126.0ms tokio=91.7ms dcg=126.2ms
+== anchor 17:23:39
+
+[1m==> building crt[0m
+    using DCG at /root/crt/Dataflow_Code_Generator/build/Dataflow_Code_Generator
+
+[1m==> baseline: balanced[0m
+    building crt-single
+discovered 1 native source file(s) in custom-networks/balanced
+generated single program for network 'gen' in /root/repr/anchor-work/balanced/crt-single-c1024-b1024
+    building crt-threads
+discovered 1 native source file(s) in custom-networks/balanced
+generated threads program for network 'gen' in /root/repr/anchor-work/balanced/crt-threads-c1024-b1024
+    building crt-rayon
+discovered 1 native source file(s) in custom-networks/balanced
+generated rayon program for network 'gen' in /root/repr/anchor-work/balanced/crt-rayon-c1024-b1024
+    building crt-tokio
+discovered 1 native source file(s) in custom-networks/balanced
+generated tokio program for network 'gen' in /root/repr/anchor-work/balanced/crt-tokio-c1024-b1024
+    building crt-ts-single
+discovered 1 native source file(s) in custom-networks/balanced
+generated single program for network 'gen' in /root/repr/anchor-work/balanced/crt-ts-single-c1024-b1024
+    building crt-ts-threads
+discovered 1 native source file(s) in custom-networks/balanced
+generated threads program for network 'gen' in /root/repr/anchor-work/balanced/crt-ts-threads-c1024-b1024
+    building crt-ts-rayon
+discovered 1 native source file(s) in custom-networks/balanced
+generated rayon program for network 'gen' in /root/repr/anchor-work/balanced/crt-ts-rayon-c1024-b1024
+    building crt-ts-tokio
+discovered 1 native source file(s) in custom-networks/balanced
+generated tokio program for network 'gen' in /root/repr/anchor-work/balanced/crt-ts-tokio-c1024-b1024
+    building dcg
+Optimization took: 2.89e-06s
+Transpilation took: 0.0543549s
+    benchmarking 9 configurations
+    crt-single                                    1167.6 ms
+    crt-threads                                    260.4 ms
+    crt-rayon                                      459.8 ms
+    crt-tokio                                      569.4 ms
+    crt-ts-single                                 1149.5 ms
+    crt-ts-threads                                 250.1 ms
+    crt-ts-rayon                                   465.8 ms
+    crt-ts-tokio                                   562.7 ms
+    dcg                                            302.9 ms
+
+[1m==> baseline: wide[0m
+    building crt-single
+discovered 1 native source file(s) in custom-networks/wide
+generated single program for network 'gen' in /root/repr/anchor-work/wide/crt-single-c1024-b1024
+    building crt-threads
+discovered 1 native source file(s) in custom-networks/wide
+generated threads program for network 'gen' in /root/repr/anchor-work/wide/crt-threads-c1024-b1024
+    building crt-rayon
+discovered 1 native source file(s) in custom-networks/wide
+generated rayon program for network 'gen' in /root/repr/anchor-work/wide/crt-rayon-c1024-b1024
+    building crt-tokio
+discovered 1 native source file(s) in custom-networks/wide
+generated tokio program for network 'gen' in /root/repr/anchor-work/wide/crt-tokio-c1024-b1024
+    building crt-ts-single
+discovered 1 native source file(s) in custom-networks/wide
+generated single program for network 'gen' in /root/repr/anchor-work/wide/crt-ts-single-c1024-b1024
+    building crt-ts-threads
+discovered 1 native source file(s) in custom-networks/wide
+generated threads program for network 'gen' in /root/repr/anchor-work/wide/crt-ts-threads-c1024-b1024
+    building crt-ts-rayon
+discovered 1 native source file(s) in custom-networks/wide
+generated rayon program for network 'gen' in /root/repr/anchor-work/wide/crt-ts-rayon-c1024-b1024
+    building crt-ts-tokio
+discovered 1 native source file(s) in custom-networks/wide
+generated tokio program for network 'gen' in /root/repr/anchor-work/wide/crt-ts-tokio-c1024-b1024
+    building dcg
+Optimization took: 4.6e-06s
+Transpilation took: 0.123777s
+    benchmarking 9 configurations
+    crt-single                                    1076.8 ms
+    crt-threads                                    230.5 ms
+    crt-rayon                                      388.3 ms
+    crt-tokio                                      363.3 ms
+    crt-ts-single                                 1067.8 ms
+    crt-ts-threads                                 231.9 ms
+    crt-ts-rayon                                   389.9 ms
+    crt-ts-tokio                                   364.9 ms
+    dcg                                            262.4 ms
+
+[1m==> baseline: pipeline[0m
+    building crt-single
+discovered 1 native source file(s) in custom-networks/pipeline
+generated single program for network 'gen' in /root/repr/anchor-work/pipeline/crt-single-c1024-b1024
+    building crt-threads
+discovered 1 native source file(s) in custom-networks/pipeline
+generated threads program for network 'gen' in /root/repr/anchor-work/pipeline/crt-threads-c1024-b1024
+    building crt-rayon
+discovered 1 native source file(s) in custom-networks/pipeline
+generated rayon program for network 'gen' in /root/repr/anchor-work/pipeline/crt-rayon-c1024-b1024
+    building crt-tokio
+discovered 1 native source file(s) in custom-networks/pipeline
+generated tokio program for network 'gen' in /root/repr/anchor-work/pipeline/crt-tokio-c1024-b1024
+    building crt-ts-single
+discovered 1 native source file(s) in custom-networks/pipeline
+generated single program for network 'gen' in /root/repr/anchor-work/pipeline/crt-ts-single-c1024-b1024
+    building crt-ts-threads
+discovered 1 native source file(s) in custom-networks/pipeline
+generated threads program for network 'gen' in /root/repr/anchor-work/pipeline/crt-ts-threads-c1024-b1024
+    building crt-ts-rayon
+discovered 1 native source file(s) in custom-networks/pipeline
+generated rayon program for network 'gen' in /root/repr/anchor-work/pipeline/crt-ts-rayon-c1024-b1024
+    building crt-ts-tokio
+discovered 1 native source file(s) in custom-networks/pipeline
+generated tokio program for network 'gen' in /root/repr/anchor-work/pipeline/crt-ts-tokio-c1024-b1024
+    building dcg
+Optimization took: 3.48e-06s
+Transpilation took: 0.0777638s
+    benchmarking 9 configurations
+    crt-single                                     793.8 ms
+    crt-threads                                    143.1 ms
+    crt-rayon                                      330.9 ms
+    crt-tokio                                      319.1 ms
+    crt-ts-single                                  798.3 ms
+    crt-ts-threads                                 143.7 ms
+    crt-ts-rayon                                   330.5 ms
+    crt-ts-tokio                                   316.1 ms
+    dcg                                            210.9 ms
+    building 100x ZigBee input
+
+[1m==> baseline: zigbee[0m
+    building crt-single
+discovered 1 native source file(s) in custom-networks/ZigBee/src/../lib/native
+generated single program for network 'Top_ZigBee_tx' in /root/repr/anchor-work/zigbee/crt-single-c1024-b1024
+    building crt-threads
+discovered 1 native source file(s) in custom-networks/ZigBee/src/../lib/native
+generated threads program for network 'Top_ZigBee_tx' in /root/repr/anchor-work/zigbee/crt-threads-c1024-b1024
+    building crt-rayon
+discovered 1 native source file(s) in custom-networks/ZigBee/src/../lib/native
+generated rayon program for network 'Top_ZigBee_tx' in /root/repr/anchor-work/zigbee/crt-rayon-c1024-b1024
+    building crt-tokio
+discovered 1 native source file(s) in custom-networks/ZigBee/src/../lib/native
+generated tokio program for network 'Top_ZigBee_tx' in /root/repr/anchor-work/zigbee/crt-tokio-c1024-b1024
+    building crt-ts-single
+discovered 1 native source file(s) in custom-networks/ZigBee/src/../lib/native
+generated single program for network 'Top_ZigBee_tx' in /root/repr/anchor-work/zigbee/crt-ts-single-c1024-b1024
+    building crt-ts-threads
+discovered 1 native source file(s) in custom-networks/ZigBee/src/../lib/native
+generated threads program for network 'Top_ZigBee_tx' in /root/repr/anchor-work/zigbee/crt-ts-threads-c1024-b1024
+    building crt-ts-rayon
+discovered 1 native source file(s) in custom-networks/ZigBee/src/../lib/native
+generated rayon program for network 'Top_ZigBee_tx' in /root/repr/anchor-work/zigbee/crt-ts-rayon-c1024-b1024
+    building crt-ts-tokio
+discovered 1 native source file(s) in custom-networks/ZigBee/src/../lib/native
+generated tokio program for network 'Top_ZigBee_tx' in /root/repr/anchor-work/zigbee/crt-ts-tokio-c1024-b1024
+    building dcg
+Optimization took: 2.74e-06s
+Transpilation took: 0.00285355s
+    benchmarking 9 configurations
+    crt-single                                     413.7 ms
+    crt-threads                                   1009.5 ms
+    crt-rayon                                     1041.3 ms
+    crt-tokio                                      639.8 ms
+    crt-ts-single                                  416.4 ms
+    crt-ts-threads                                 993.5 ms
+    crt-ts-rayon                                  1034.4 ms
+    crt-ts-tokio                                   647.3 ms
+    dcg                                            880.0 ms
+
+[1m==> writing /root/repr/anchor/index.json[0m
+    baseline: 36 measurements, 0 failed
+    generated projects and binaries kept in /root/repr/anchor-work
+== done 17:32:36

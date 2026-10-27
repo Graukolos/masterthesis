@@ -1,0 +1,317 @@
+{
+  "schema": 1,
+  "configs": [
+    "crt-single",
+    "crt-threads",
+    "crt-rayon",
+    "crt-tokio",
+    "crt-ts-single",
+    "crt-ts-threads",
+    "crt-ts-rayon",
+    "crt-ts-tokio",
+    "dcg"
+  ],
+  "machines": {
+    "ryzen": {
+      "cpu": "AMD Ryzen 7 5700G with Radeon Graphics",
+      "cores": 8,
+      "threads": 16,
+      "ram_gb": 31,
+      "kernel": "6.12.105-production+truenas",
+      "governor": "powersave"
+    }
+  },
+  "runs": [
+    {
+      "experiment": "baseline",
+      "machine": "ryzen",
+      "date": "2026-10-27",
+      "toolchain": {
+        "rustc": "1.99.0 (b940084d7 2026-09-28) (Fedora 1.99.0-1.fc44)",
+        "gcc": "16.2.1",
+        "hyperfine": "1.20.0",
+        "crt": "504f0ff",
+        "dcg": "cca4597"
+      },
+      "params": {
+        "runs": 10,
+        "warmup": 1,
+        "cap": 1024,
+        "fire_budget": 1024
+      },
+      "axis": "cores",
+      "measurements": [
+        {
+          "network": "balanced",
+          "config": "crt-single",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/balanced.json",
+          "result": 0
+        },
+        {
+          "network": "balanced",
+          "config": "crt-threads",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/balanced.json",
+          "result": 1
+        },
+        {
+          "network": "balanced",
+          "config": "crt-rayon",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/balanced.json",
+          "result": 2
+        },
+        {
+          "network": "balanced",
+          "config": "crt-tokio",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/balanced.json",
+          "result": 3
+        },
+        {
+          "network": "balanced",
+          "config": "crt-ts-single",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/balanced.json",
+          "result": 4
+        },
+        {
+          "network": "balanced",
+          "config": "crt-ts-threads",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/balanced.json",
+          "result": 5
+        },
+        {
+          "network": "balanced",
+          "config": "crt-ts-rayon",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/balanced.json",
+          "result": 6
+        },
+        {
+          "network": "balanced",
+          "config": "crt-ts-tokio",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/balanced.json",
+          "result": 7
+        },
+        {
+          "network": "balanced",
+          "config": "dcg",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/balanced.json",
+          "result": 8
+        },
+        {
+          "network": "wide",
+          "config": "crt-single",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/wide.json",
+          "result": 0
+        },
+        {
+          "network": "wide",
+          "config": "crt-threads",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/wide.json",
+          "result": 1
+        },
+        {
+          "network": "wide",
+          "config": "crt-rayon",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/wide.json",
+          "result": 2
+        },
+        {
+          "network": "wide",
+          "config": "crt-tokio",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/wide.json",
+          "result": 3
+        },
+        {
+          "network": "wide",
+          "config": "crt-ts-single",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/wide.json",
+          "result": 4
+        },
+        {
+          "network": "wide",
+          "config": "crt-ts-threads",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/wide.json",
+          "result": 5
+        },
+        {
+          "network": "wide",
+          "config": "crt-ts-rayon",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/wide.json",
+          "result": 6
+        },
+        {
+          "network": "wide",
+          "config": "crt-ts-tokio",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/wide.json",
+          "result": 7
+        },
+        {
+          "network": "wide",
+          "config": "dcg",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/wide.json",
+          "result": 8
+        },
+        {
+          "network": "pipeline",
+          "config": "crt-single",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/pipeline.json",
+          "result": 0
+        },
+        {
+          "network": "pipeline",
+          "config": "crt-threads",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/pipeline.json",
+          "result": 1
+        },
+        {
+          "network": "pipeline",
+          "config": "crt-rayon",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/pipeline.json",
+          "result": 2
+        },
+        {
+          "network": "pipeline",
+          "config": "crt-tokio",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/pipeline.json",
+          "result": 3
+        },
+        {
+          "network": "pipeline",
+          "config": "crt-ts-single",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/pipeline.json",
+          "result": 4
+        },
+        {
+          "network": "pipeline",
+          "config": "crt-ts-threads",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/pipeline.json",
+          "result": 5
+        },
+        {
+          "network": "pipeline",
+          "config": "crt-ts-rayon",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/pipeline.json",
+          "result": 6
+        },
+        {
+          "network": "pipeline",
+          "config": "crt-ts-tokio",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/pipeline.json",
+          "result": 7
+        },
+        {
+          "network": "pipeline",
+          "config": "dcg",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/pipeline.json",
+          "result": 8
+        },
+        {
+          "network": "zigbee",
+          "config": "crt-single",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/zigbee.json",
+          "result": 0
+        },
+        {
+          "network": "zigbee",
+          "config": "crt-threads",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/zigbee.json",
+          "result": 1
+        },
+        {
+          "network": "zigbee",
+          "config": "crt-rayon",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/zigbee.json",
+          "result": 2
+        },
+        {
+          "network": "zigbee",
+          "config": "crt-tokio",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/zigbee.json",
+          "result": 3
+        },
+        {
+          "network": "zigbee",
+          "config": "crt-ts-single",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/zigbee.json",
+          "result": 4
+        },
+        {
+          "network": "zigbee",
+          "config": "crt-ts-threads",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/zigbee.json",
+          "result": 5
+        },
+        {
+          "network": "zigbee",
+          "config": "crt-ts-rayon",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/zigbee.json",
+          "result": 6
+        },
+        {
+          "network": "zigbee",
+          "config": "crt-ts-tokio",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/zigbee.json",
+          "result": 7
+        },
+        {
+          "network": "zigbee",
+          "config": "dcg",
+          "cores": 16,
+          "file": "raw/ryzen/baseline/zigbee.json",
+          "result": 8
+        }
+      ]
+    }
+  ],
+  "networks": {
+    "balanced": {
+      "actors": 100,
+      "connections": 245
+    },
+    "wide": {
+      "actors": 154,
+      "connections": 329
+    },
+    "pipeline": {
+      "actors": 100,
+      "connections": 145
+    },
+    "zigbee": {
+      "actors": 7,
+      "connections": 3
+    }
+  }
+}
