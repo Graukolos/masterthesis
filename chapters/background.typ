@@ -1,4 +1,5 @@
 #import "@preview/fletcher:0.5.8": diagram, edge, node
+#import "@preview/cetz:0.3.4"
 
 = Background <Background>
 
@@ -83,35 +84,99 @@ and turns a stream of payload octets into the samples of the modulated signal.
 @ZigBeeNetwork shows its six actors,
 which form a chain with one side channel.
 
-#let port(name) = text(size: 0.85em, raw(name))
-
 #figure(
-  diagram(
-    node-stroke: 0.6pt,
-    node-corner-radius: 3pt,
-    spacing: (18mm, 12mm),
-    node((0, 0), `source`),
-    node((1, 0), `headerAdd`),
-    node((2, 0), `chipMapper`),
-    node((2, 1), `qpskMod`),
-    node((1, 1), `pulseShape`),
-    node((0, 1), `sink`),
-    node(
-      enclose: ((1, 0), (2, 0), (2, 1), (1, 1)),
-      stroke: (paint: gray, dash: "dashed"),
-      inset: 10pt,
-      corner-radius: 5pt,
-    ),
-    edge((0, 0), (1, 0), "->", port("pl_bits")),
-    edge((1, 0), (2, 0), "->", port("data")),
-    edge((2, 0), (2, 1), "->", port("chip"), label-side: left),
-    edge((2, 1), (1, 1), "->", port("symb"), label-side: left),
-    edge((1, 0), (1, 1), "->", port("len"), label-side: left),
-    edge((1, 1), (0, 1), "->", port("hsp"), bend: 18deg),
-    edge((1, 1), (0, 1), "->", port("done"), bend: -18deg, label-side: right),
-  ),
+  kind: image,
+  cetz.canvas({
+    import cetz.draw: *
+    let actor(x0, x1, yc, name) = {
+      rect((x0, yc - 0.4), (x1, yc + 0.4), radius: 0.08, stroke: 0.6pt)
+      content(((x0 + x1) / 2, yc), text(size: 0.9em, raw(name)))
+    }
+    let label(pos, anchor, name) = content(
+      pos,
+      anchor: anchor,
+      padding: 0.06,
+      text(size: 0.75em, raw(name)),
+    )
+    let conn(a, b, gap: 0.07) = {
+      let dx = b.at(0) - a.at(0)
+      let dy = b.at(1) - a.at(1)
+      let len = calc.sqrt(dx * dx + dy * dy)
+      let tip = (b.at(0) - dx / len * gap, b.at(1) - dy / len * gap)
+      line(a, tip, stroke: 0.6pt, mark: (end: ">", fill: black, scale: 0.6))
+    }
+    let port(p) = rect(
+      (p.at(0) - 0.06, p.at(1) - 0.06),
+      (p.at(0) + 0.06, p.at(1) + 0.06),
+      fill: black,
+      stroke: none,
+    )
+    let net-port(p) = rect(
+      (p.at(0) - 0.08, p.at(1) - 0.08),
+      (p.at(0) + 0.08, p.at(1) + 0.08),
+      fill: white,
+      stroke: 0.6pt,
+    )
+
+    rect(
+      (2.9, -0.2),
+      (10.0, 3.4),
+      radius: 0.12,
+      stroke: (paint: gray, thickness: 0.6pt, dash: "dashed"),
+    )
+    content((2.9, 3.45), anchor: "south-west", text(size: 0.8em, fill: luma(90), raw("ZigBee_tx")))
+
+    actor(0, 1.4, 2.6, "source")
+    actor(3.6, 5.8, 2.6, "headerAdd")
+    actor(7.0, 9.2, 2.6, "chipMapper")
+    actor(7.0, 9.2, 0.6, "qpskMod")
+    actor(3.6, 5.8, 0.6, "pulseShape")
+    actor(0, 1.4, 0.6, "sink")
+
+    conn((1.4, 2.6), (2.9, 2.6), gap: 0.09)
+    conn((2.9, 2.6), (3.6, 2.6))
+    conn((5.8, 2.6), (7.0, 2.6))
+    conn((8.1, 2.2), (8.1, 1.0))
+    conn((4.7, 2.2), (4.7, 1.0))
+    conn((7.0, 0.6), (5.8, 0.6))
+    conn((3.6, 0.8), (2.9, 0.8), gap: 0.09)
+    conn((2.9, 0.8), (1.4, 0.8))
+    conn((3.6, 0.4), (2.9, 0.4), gap: 0.09)
+    conn((2.9, 0.4), (1.4, 0.4))
+
+    label((2.15, 2.6), "south", "pl_bits")
+    label((6.4, 2.6), "south", "data")
+    label((8.1, 1.6), "west", "chip")
+    label((4.7, 1.6), "west", "len")
+    label((6.4, 0.6), "south", "symb")
+    label((2.15, 0.8), "south", "hsp")
+    label((2.15, 0.4), "north", "done")
+
+    for p in (
+      (1.4, 2.6),
+      (3.6, 2.6),
+      (5.8, 2.6),
+      (7.0, 2.6),
+      (8.1, 2.2),
+      (8.1, 1.0),
+      (4.7, 2.2),
+      (4.7, 1.0),
+      (7.0, 0.6),
+      (5.8, 0.6),
+      (3.6, 0.8),
+      (3.6, 0.4),
+      (1.4, 0.8),
+      (1.4, 0.4),
+    ) {
+      port(p)
+    }
+    for p in ((2.9, 2.6), (2.9, 0.8), (2.9, 0.4)) {
+      net-port(p)
+    }
+  }),
   caption: [The ZigBee transmitter.
-    The dashed box marks the subnetwork `ZigBee_tx`,
+    Filled squares are the ports of the actors,
+    hollow squares the ports of the subnetwork `ZigBee_tx` (dashed),
     which the top-level network instantiates between `source` and `sink`.
     Every channel connects two ports of the same name.],
 ) <ZigBeeNetwork>
