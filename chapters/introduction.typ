@@ -21,6 +21,21 @@ Dataflow-based approaches are therefore widely used in domains such as digital s
 where predictable communication behavior is particularly important,
 and where the deterministic subclasses of the model additionally guarantee reproducible parallel execution @Kahn.
 
+Dataflow is also one of the models of computation on which model-based design builds @ModelBasedDesign.
+In model-based design,
+a system is first described as a model that is analysed,
+simulated and verified before an implementation exists.
+A formal model of computation makes properties such as determinism,
+memory usage and latency accessible to analysis at this stage,
+and the implementation is then synthesised from the model rather than written by hand @ModelBasedDesign.
+The Averest framework @Averest,
+for instance,
+supports the model-based design of reactive embedded systems,
+and its programs can be translated into dataflow networks.
+In such a design flow,
+the code generator is what turns the model into a program.
+Its output decides both how fast that program runs and whether the properties verified on the model still hold for it.
+
 == General Problem Setting
 
 Although dataflow networks can be executed using interpreters or virtual machines,
@@ -45,6 +60,10 @@ Rust combines performance comparable to C and C++ @RustvsC @EnergyEfficiency
 with strong compile-time guarantees for memory safety and thread safety @RustBelt.
 In safe code,
 its ownership and borrowing model prevents common concurrency issues such as data races without introducing garbage collection overhead @RustBook.
+For a code generator,
+this turns a class of its own errors into compile errors:
+unsynchronised access to a shared channel yields a C++ program with a data race,
+but a Rust program that does not compile (@ChannelsAndPorts).
 Additionally,
 Rust provides modern abstractions for asynchronous and parallel programming while still allowing low-level control over memory layout and execution behavior @RustReference.
 
