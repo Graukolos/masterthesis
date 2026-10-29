@@ -359,8 +359,18 @@ and the two cyclic networks show that the results do not extend to them.
 On `lms_lowlevel` and `dynroute`,
 `single` is at least nine times faster than any other configuration,
 and `rayon` is 140 and 210 times slower than `single`.
-The causes were not investigated further,
-and the results of this chapter apply to acyclic networks only.
+The cause lies in the structure of these networks rather than in the backends.
+Each of their feedback loops holds a single token.
+In `lms_lowlevel`,
+the filter coefficients for the next sample depend on the error of the current one,
+and in `dynroute`,
+the gain correction does.
+A loop therefore processes one sample at a time,
+and the next sample can only enter once the previous one has gone round the whole loop.
+This leaves almost no work to run in parallel,
+and the parallel backends only add the cost of passing each token between threads.
+The results of this chapter therefore apply to acyclic networks.
+Cyclic networks whose loops hold several tokens at once were not measured.
 
 == Baseline Comparison <Baseline>
 

@@ -106,6 +106,8 @@ and networks do not terminate on their own.
 The evaluation covers four networks,
 three of them from the same generator and all of them acyclic,
 on two machines with at most eight physical cores.
+The further networks of @Representativeness were only compared at the default settings on one machine,
+and no cyclic network whose loops hold several tokens at once was measured.
 It compares against @dcg without a mapping of actors to cores,
 built from a fork that carries fixes made for this work,
 among them the atomic channel indices (@ChannelsAndPorts).
