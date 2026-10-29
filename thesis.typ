@@ -237,7 +237,7 @@
 #[
   #set heading(numbering: none)
   = List of Abbreviations
-  #print-glossary(abbreviations, show-all: true, disable-back-references: true)
+  #print-glossary(abbreviations, disable-back-references: true)
 ]
 
 // Appendix

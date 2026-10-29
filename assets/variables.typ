@@ -1,8 +1,8 @@
 #let title = "Efficient Rust Code Synthesis from Dataflow Models"
 #let author = "Max Erdelmeier"
 #let thesis-type = "Master"
-#let examiner-a = "Florian Krebs"
-#let examiner-b = "Prof. Dr. Klaus Schneider"
+#let examiner-a = "Prof. Dr. Klaus Schneider"
+#let examiner-b = "M.Sc. Florian Krebs"
 #let thesis-date = datetime.today()
 
 // Helper to clear footer and header on empty pages

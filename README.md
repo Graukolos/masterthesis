@@ -9,7 +9,7 @@ Existing generators for this - [Orcc](https://github.com/orcc/orcc) and [Dataflo
 
 This thesis adds Rust as a target. The goal is not just to emit working code, but to emit
 code that keeps what makes Rust worth targeting: memory safety, the
-network's inherent parallelism expressed through real multithreading, without data racese, and a generated project that drops into Cargo like any other
+network's inherent parallelism expressed through real multithreading, without data races, and a generated project that drops into Cargo like any other
 dependency. Several execution strategies are implemented and compared against each other
 and against the existing C and C++ backends, in code generation performance, runtime and
 memory footprint of the generated code, and generated code and binary size.
