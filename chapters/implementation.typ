@@ -385,7 +385,7 @@ so the project is self-contained and builds without the original sources.
 
 The generator emits Rust source as text built with formatting macros,
 rather than as a syntax tree,
-for example with the `quote` crate.
+for example with the `quote` crate @Quote.
 This keeps the templates close to the code they produce,
 and @cal expressions translate almost verbatim.
 Text,
@@ -400,7 +400,7 @@ If parsing fails,
 so generator bugs show up during generation rather than as compiler errors in written files.
 Every written file is thus syntactically valid,
 while type and borrow checking is left to `rustc`.
-Unlike `rustfmt`,
+Unlike `rustfmt` @Rustfmt,
 `prettyplease` is a library,
 so the output does not depend on an installed tool or its configuration.
 
@@ -854,7 +854,7 @@ With `--typestate`,
 which is one of the main differences between the two generators.
 The typestate pattern encodes an object's state in a type parameter,
 so operations are only defined in the states that allow them,
-and invalid calls are rejected at compile time.
+and invalid calls are rejected at compile time @Typestate1986 @RustTypestates.
 
 In both designs described below,
 the generator emits a zero-sized marker type per state,
@@ -1265,7 +1265,7 @@ and the two tokens written by `chipMapper` have become visible.
 === Earlier Channel Designs
 
 The ring buffers are the third design of the channels.
-The first used the unbounded channels of `std::sync::mpsc` from the standard library.
+The first used the unbounded channels of `std::sync::mpsc` from the standard library @RustStd.
 They offer no way to query the number of queued tokens,
 so a separate shared counter had to track it,
 and no way to read a token without removing it.
@@ -1317,7 +1317,7 @@ This made `single` about 1.9 times faster.
 
 The `threads` and `rayon` backends share their channels between threads.
 Every channel has exactly one producer and one consumer (@StructuralRestrictions),
-so the shared ring buffer of @RingBuffers needs no locks.
+so the shared ring buffer of @RingBuffers needs no locks @LamportQueue.
 @SpscListing shows its producer side.
 Each side of the ring is a `Side` struct with its index,
 its head and a cache (lines 2-6).
@@ -1328,7 +1328,7 @@ it checks whether the next slot is still occupied (lines 11-18).
 For this check it uses `cache`,
 the last read index the producer has seen,
 and only loads the consumer's index when the ring looks full according to the cache (line 13).
-Most pushes thus never touch the consumer's side.
+Most pushes thus never touch the consumer's side @MCRingBuffer.
 `publish_write` makes the written tokens visible by storing the head into the index with release ordering (line 27).
 The consumer loads this index with acquire ordering,
 which guarantees that it also sees the tokens written before.
@@ -1348,7 +1348,7 @@ the read and write index were `volatile`,
 and a `full` flag was written by both producer and consumer.
 `volatile` provides neither atomicity nor any ordering between threads,
 so these accesses were data races,
-which are undefined behaviour in C and C++,
+which are undefined behaviour in C and C++ @Cpp20 @CppMemoryModel,
 and in multithreaded runs the generated programs dropped tokens.
 The fork of @dcg used in @Evaluation replaces them with atomic indices with release and acquire ordering,
 as in `crt`.
@@ -1401,7 +1401,7 @@ whereas the data race that caused @dcg to drop tokens is ruled out at compile ti
 === The Slot Abstraction: Atomics and the Locking Fallback
 
 The slots of a ring shared between threads must be writable through a shared reference.
-The usual way to achieve this is an `UnsafeCell`,
+The usual way to achieve this is an `UnsafeCell` @RustStd,
 whose use requires `unsafe` code and relies on the index protocol to rule out concurrent access to the same slot.
 `crt` instead stores tokens through the `Slot` trait (@SlotListing),
 which maps every token type to a thread-safe cell.
@@ -1412,7 +1412,7 @@ Integers and booleans are stored in the atomic type of the same size,
 such as `AtomicI64` for `i64` (line 9),
 and floating point values in an `AtomicU64` holding their bit pattern.
 Slots are accessed with relaxed ordering (lines 14 and 17),
-which compiles to plain loads and stores on x86-64 and AArch64,
+which compiles to plain loads and stores on x86-64 and AArch64 @CppMappings,
 while the acquire and release operations on the indices provide the necessary ordering.
 Types without an atomic counterpart,
 such as lists and strings,
@@ -1454,9 +1454,9 @@ with a release store on every push and pop.
 On the Ryzen machine this was barely noticeable,
 but on the Raspberry Pi the generated programs were far slower than those of @dcg.
 The reason is the memory model of the two architectures.
-x86-64 already orders stores with respect to each other,
-so a release store compiles to an ordinary store.
-AArch64 has a weaker memory model,
+x86-64 already orders stores with respect to each other @X86TSO,
+so a release store compiles to an ordinary store @CppMappings.
+AArch64 has a weaker memory model @ARMv8Concurrency,
 and a release store compiles to an instruction that orders all preceding memory accesses,
 which the core has to pay for on every token.
 In addition,
@@ -1587,7 +1587,7 @@ where workers rarely find a round without work,
 the effect is below 3%.
 The number of workers is taken from the environment variable `CRT_THREADS`,
 or else from the number of available cores.
-The workers are scoped threads,
+The workers are scoped threads @RustStd,
 so they can borrow the mutexes from `main` without reference counting.
 
 #figure(
@@ -1630,7 +1630,7 @@ Rayon is the common choice for data parallelism in Rust,
 and its scoped tasks let the borrow checker prove that parallel firings never share an actor,
 so the `rayon` backend explores whether this comes at an acceptable cost.
 
-The `rayon` backend runs the network in supersteps (@RayonListing).
+The `rayon` backend runs the network in bulk-synchronous supersteps @BSP (@RayonListing).
 Each superstep opens a `rayon::scope` (line 2),
 spawns one task per instance that runs `schedule` and commits the ports (lines 3-7 and 8-11),
 and waits for all of them at the end of the scope (line 12),
@@ -1662,7 +1662,7 @@ which acts as a barrier between supersteps.
     and the next superstep starts only when all of them have finished.],
 ) <SuperstepDiagram>
 The tasks are distributed over the thread pool of Rayon @Rayon,
-which by default has one thread per core and balances the tasks by work stealing.
+which by default has one thread per core and balances the tasks by work stealing @WorkStealing.
 Each task captures a mutable reference to a different instance,
 so the borrow checker proves that no two tasks access the same actor,
 and no locks are needed.
@@ -1745,7 +1745,7 @@ its task ends (lines 14-16),
 which drops its output channels and closes the inputs of its successors.
 
 The release profile's `panic = "abort"` (@ProjectLayout) particularly benefits this backend.
-Tokio wraps every poll of a task in `catch_unwind`,
+Tokio wraps every poll of a task in `catch_unwind` @Tokio,
 so that a panic inside one task can be reported through its handle instead of taking down the runtime.
 With `panic = "abort"`,
 a panic ends the process directly,
@@ -1930,7 +1930,7 @@ a built-in procedure that the generator recognises could set a flag that makes t
 commit their ports and return from `main`,
 so that all actors are dropped normally.
 Calling `std::process::exit` would not suffice,
-since it ends the process without running any destructors.
+since it ends the process without running any destructors @RustStd.
 The `single`,
 `threads` and `rayon` schedulers run until native code calls `exit`.
 In the generated test networks,
